@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "locked_at": "2026-12-09T19:44:54.285880+00:00",
+  "status": "PENDING_FUTURE_DATA",
+  "development_protocol_hash": "a7c4dd9ff5890121918c092f12f54cbf095a093d0723be88d6db9da665896dee",
+  "start_time": "2026-12-10T00:00:00+00:00",
+  "end_time_exclusive": "2026-12-13T00:00:00+00:00",
+  "evaluate_not_before": "2026-12-13T12:00:00+00:00",
+  "cohort": {
+    "game_mode": 22,
+    "lobby_type": 7,
+    "patch_id": "61"
+  },
+  "collection": {
+    "endpoint": "OpenDota /explorer",
+    "seed": 20261209,
+    "modulus": 100,
+    "hourly_quota": 80,
+    "max_attempts_per_day": 3,
+    "target_max_matches": 5760
+  },
+  "candidate": "best safe-export linear candidate selected exclusively by stage3 development selection folds; pin release_id before start_time",
+  "comparators": [
+    "causal_side_prior",
+    "clock_only",
+    "training_constant",
+    "exact_active_prior",
+    "previous_draft"
+  ],
+  "exclusions": "union of comparator and candidate known outcome IDs; identical admitted rosters and phase samples for every method",
+  "history": "end + 6h reconstructed availability, same patch, 28-day rolling window pinned per binding; no use of target outcome before admission",
+  "primary_metric": "paired match-balanced logloss difference vs causal_side_prior",
+  "supporting_metrics": [
+    "time-zero logloss",
+    "Brier",
+    "per-phase logloss",
+    "paired calendar-day interval, descriptive with 3 days"
+  ],
+  "selection_policy": "one frozen candidate; no retuning after opening; failed day remains missing and reported; never extend end based on metrics",
+  "promotion_policy": "manual review, benefit against causal prior and clock-only, valid calibration and supported domain; zero automatic activation",
+  "limitation": "Historical replay approximates live availability; these future labels are not available in this implementation turn.",
+  "checksum": "059e0ed5ea2392880edcc61638cf71470ab7d373016c065d6deab344ab73668e"
+}

@@ -1,0 +1,100 @@
+{
+  "groups": [
+    {
+      "name": "dotapulse",
+      "interval": "15s",
+      "rules": [
+        {
+          "record": "dotapulse:alert_postgres_unavailable",
+          "expr": "(min(dotapulse_postgres_up) == bool 0) or vector(1)"
+        },
+        {
+          "alert": "DotaPulsePostgresUnavailable",
+          "expr": "dotapulse:alert_postgres_unavailable == 1",
+          "for": "30s",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "PostgreSQL metrics unavailable; pipeline measurements may be unknown"
+          }
+        },
+        {
+          "record": "dotapulse:alert_inference_unavailable",
+          "expr": "((max(time() - dotapulse_worker_heartbeat_timestamp_seconds{role=\"inference\"}) > bool 60) or vector(1)) * on() (max(dotapulse_postgres_up) == bool 1)"
+        },
+        {
+          "alert": "DotaPulseInferenceUnavailable",
+          "expr": "dotapulse:alert_inference_unavailable == 1",
+          "for": "30s",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Inference heartbeat older than 60 seconds or missing"
+          }
+        },
+        {
+          "record": "dotapulse:alert_inference_backlog",
+          "expr": "(max(dotapulse_inference_oldest_pending_age_seconds) > bool 30) or vector(0)"
+        },
+        {
+          "alert": "DotaPulseInferenceBacklog",
+          "expr": "dotapulse:alert_inference_backlog == 1",
+          "for": "30s",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Admitted inference work pending longer than 30 seconds"
+          }
+        },
+        {
+          "record": "dotapulse:alert_collector_stale",
+          "expr": "(max(dotapulse_collector_enabled) * (time() - max(dotapulse_collector_last_success_timestamp_seconds) > bool 180)) or vector(0)"
+        },
+        {
+          "alert": "DotaPulseCollectorStale",
+          "expr": "dotapulse:alert_collector_stale == 1",
+          "for": "30s",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Enabled collector has no successful poll within 180 seconds"
+          }
+        },
+        {
+          "record": "dotapulse:alert_api_unavailable",
+          "expr": "(min(up{job=\"dotapulse-api\"}) == bool 0) or vector(1)"
+        },
+        {
+          "alert": "DotaPulseApiUnavailable",
+          "expr": "dotapulse:alert_api_unavailable == 1",
+          "for": "30s",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "API metrics scrape unavailable; receipt delivery may also be unavailable"
+          }
+        },
+        {
+          "record": "dotapulse:alert_outbox_backlog",
+          "expr": "(max(dotapulse_outbox_oldest_pending_age_seconds) > bool 30) or vector(0)"
+        },
+        {
+          "alert": "DotaPulseOutboxBacklog",
+          "expr": "dotapulse:alert_outbox_backlog == 1",
+          "for": "30s",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Outbox publish work pending longer than 30 seconds"
+          }
+        }
+      ]
+    }
+  ]
+}

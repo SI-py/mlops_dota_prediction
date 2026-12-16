@@ -1,0 +1,20 @@
+FROM python:3.12-slim@sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/src PATH=/opt/pipeline/bin:$PATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+# ARM Docker Desktop can advertise unsupported OpenSSL acceleration. Use the
+# portable crypto implementation; certificate verification stays enabled.
+ENV OPENSSL_armcap=0
+WORKDIR /app
+COPY requirements-pipeline.lock .
+RUN python -m venv /opt/pipeline && /opt/pipeline/bin/pip install --no-cache-dir --require-hashes -r requirements-pipeline.lock
+RUN useradd --uid 10001 --gid 0 --create-home pulse
+COPY src src
+COPY artifacts/bootstrap_model.json artifacts/patch_calendar.json artifacts/
+COPY artifacts/stage9_state_model.json artifacts/
+COPY artifacts/stage14_transfer_model.json artifacts/stage14_transfer_report.json artifacts/
+COPY artifacts/stage3_research_protocol.json artifacts/stage3_prospective_holdout.json artifacts/
+COPY artifacts/stage3_prospective_candidate.json artifacts/
+COPY --chown=10001:0 dbt dbt
+COPY tests tests
+COPY scripts/audit_live_features.py scripts/audit_live_features.py
+COPY pyproject.toml .
+USER 10001:0

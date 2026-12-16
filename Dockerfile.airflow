@@ -1,0 +1,16 @@
+FROM apache/airflow:2.10.5-python3.12@sha256:6499a680a93463846d3a6be980e85d601dc97b0d81e82eed9ef5e5cb9da31b79
+USER root
+RUN python -m venv /opt/pipeline && chown -R airflow:0 /opt/pipeline
+COPY requirements-pipeline.lock /tmp/requirements-pipeline.lock
+USER airflow
+RUN /opt/pipeline/bin/pip install --no-cache-dir --require-hashes -r /tmp/requirements-pipeline.lock
+ENV PYTHONPATH=/app/src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+ENV OPENSSL_armcap=0
+COPY requirements-pipeline.lock /app/requirements-pipeline.lock
+COPY --chown=airflow:0 src /app/src
+COPY --chown=airflow:0 artifacts/bootstrap_model.json artifacts/patch_calendar.json /app/artifacts/
+COPY --chown=airflow:0 artifacts/stage3_research_protocol.json artifacts/stage3_prospective_holdout.json /app/artifacts/
+COPY --chown=airflow:0 artifacts/stage3_prospective_candidate.json /app/artifacts/
+COPY --chown=airflow:0 dbt /app/dbt
+COPY --chown=airflow:0 airflow/dags /opt/airflow/dags
+COPY --chown=airflow:0 airflow/start.sh /opt/airflow/start.sh

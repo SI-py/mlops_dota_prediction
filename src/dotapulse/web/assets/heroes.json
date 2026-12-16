@@ -1,0 +1,642 @@
+{
+  "1": {
+    "id": 1,
+    "name": "Anti-Mage",
+    "portrait": "/assets/heroes/1.png"
+  },
+  "2": {
+    "id": 2,
+    "name": "Axe",
+    "portrait": "/assets/heroes/2.png"
+  },
+  "3": {
+    "id": 3,
+    "name": "Bane",
+    "portrait": "/assets/heroes/3.png"
+  },
+  "4": {
+    "id": 4,
+    "name": "Bloodseeker",
+    "portrait": "/assets/heroes/4.png"
+  },
+  "5": {
+    "id": 5,
+    "name": "Crystal Maiden",
+    "portrait": "/assets/heroes/5.png"
+  },
+  "6": {
+    "id": 6,
+    "name": "Drow Ranger",
+    "portrait": "/assets/heroes/6.png"
+  },
+  "7": {
+    "id": 7,
+    "name": "Earthshaker",
+    "portrait": "/assets/heroes/7.png"
+  },
+  "8": {
+    "id": 8,
+    "name": "Juggernaut",
+    "portrait": "/assets/heroes/8.png"
+  },
+  "9": {
+    "id": 9,
+    "name": "Mirana",
+    "portrait": "/assets/heroes/9.png"
+  },
+  "10": {
+    "id": 10,
+    "name": "Morphling",
+    "portrait": "/assets/heroes/10.png"
+  },
+  "11": {
+    "id": 11,
+    "name": "Shadow Fiend",
+    "portrait": "/assets/heroes/11.png"
+  },
+  "12": {
+    "id": 12,
+    "name": "Phantom Lancer",
+    "portrait": "/assets/heroes/12.png"
+  },
+  "13": {
+    "id": 13,
+    "name": "Puck",
+    "portrait": "/assets/heroes/13.png"
+  },
+  "14": {
+    "id": 14,
+    "name": "Pudge",
+    "portrait": "/assets/heroes/14.png"
+  },
+  "15": {
+    "id": 15,
+    "name": "Razor",
+    "portrait": "/assets/heroes/15.png"
+  },
+  "16": {
+    "id": 16,
+    "name": "Sand King",
+    "portrait": "/assets/heroes/16.png"
+  },
+  "17": {
+    "id": 17,
+    "name": "Storm Spirit",
+    "portrait": "/assets/heroes/17.png"
+  },
+  "18": {
+    "id": 18,
+    "name": "Sven",
+    "portrait": "/assets/heroes/18.png"
+  },
+  "19": {
+    "id": 19,
+    "name": "Tiny",
+    "portrait": "/assets/heroes/19.png"
+  },
+  "20": {
+    "id": 20,
+    "name": "Vengeful Spirit",
+    "portrait": "/assets/heroes/20.png"
+  },
+  "21": {
+    "id": 21,
+    "name": "Windranger",
+    "portrait": "/assets/heroes/21.png"
+  },
+  "22": {
+    "id": 22,
+    "name": "Zeus",
+    "portrait": "/assets/heroes/22.png"
+  },
+  "23": {
+    "id": 23,
+    "name": "Kunkka",
+    "portrait": "/assets/heroes/23.png"
+  },
+  "25": {
+    "id": 25,
+    "name": "Lina",
+    "portrait": "/assets/heroes/25.png"
+  },
+  "26": {
+    "id": 26,
+    "name": "Lion",
+    "portrait": "/assets/heroes/26.png"
+  },
+  "27": {
+    "id": 27,
+    "name": "Shadow Shaman",
+    "portrait": "/assets/heroes/27.png"
+  },
+  "28": {
+    "id": 28,
+    "name": "Slardar",
+    "portrait": "/assets/heroes/28.png"
+  },
+  "29": {
+    "id": 29,
+    "name": "Tidehunter",
+    "portrait": "/assets/heroes/29.png"
+  },
+  "30": {
+    "id": 30,
+    "name": "Witch Doctor",
+    "portrait": "/assets/heroes/30.png"
+  },
+  "31": {
+    "id": 31,
+    "name": "Lich",
+    "portrait": "/assets/heroes/31.png"
+  },
+  "32": {
+    "id": 32,
+    "name": "Riki",
+    "portrait": "/assets/heroes/32.png"
+  },
+  "33": {
+    "id": 33,
+    "name": "Enigma",
+    "portrait": "/assets/heroes/33.png"
+  },
+  "34": {
+    "id": 34,
+    "name": "Tinker",
+    "portrait": "/assets/heroes/34.png"
+  },
+  "35": {
+    "id": 35,
+    "name": "Sniper",
+    "portrait": "/assets/heroes/35.png"
+  },
+  "36": {
+    "id": 36,
+    "name": "Necrophos",
+    "portrait": "/assets/heroes/36.png"
+  },
+  "37": {
+    "id": 37,
+    "name": "Warlock",
+    "portrait": "/assets/heroes/37.png"
+  },
+  "38": {
+    "id": 38,
+    "name": "Beastmaster",
+    "portrait": "/assets/heroes/38.png"
+  },
+  "39": {
+    "id": 39,
+    "name": "Queen of Pain",
+    "portrait": "/assets/heroes/39.png"
+  },
+  "40": {
+    "id": 40,
+    "name": "Venomancer",
+    "portrait": "/assets/heroes/40.png"
+  },
+  "41": {
+    "id": 41,
+    "name": "Faceless Void",
+    "portrait": "/assets/heroes/41.png"
+  },
+  "42": {
+    "id": 42,
+    "name": "Wraith King",
+    "portrait": "/assets/heroes/42.png"
+  },
+  "43": {
+    "id": 43,
+    "name": "Death Prophet",
+    "portrait": "/assets/heroes/43.png"
+  },
+  "44": {
+    "id": 44,
+    "name": "Phantom Assassin",
+    "portrait": "/assets/heroes/44.png"
+  },
+  "45": {
+    "id": 45,
+    "name": "Pugna",
+    "portrait": "/assets/heroes/45.png"
+  },
+  "46": {
+    "id": 46,
+    "name": "Templar Assassin",
+    "portrait": "/assets/heroes/46.png"
+  },
+  "47": {
+    "id": 47,
+    "name": "Viper",
+    "portrait": "/assets/heroes/47.png"
+  },
+  "48": {
+    "id": 48,
+    "name": "Luna",
+    "portrait": "/assets/heroes/48.png"
+  },
+  "49": {
+    "id": 49,
+    "name": "Dragon Knight",
+    "portrait": "/assets/heroes/49.png"
+  },
+  "50": {
+    "id": 50,
+    "name": "Dazzle",
+    "portrait": "/assets/heroes/50.png"
+  },
+  "51": {
+    "id": 51,
+    "name": "Clockwerk",
+    "portrait": "/assets/heroes/51.png"
+  },
+  "52": {
+    "id": 52,
+    "name": "Leshrac",
+    "portrait": "/assets/heroes/52.png"
+  },
+  "53": {
+    "id": 53,
+    "name": "Nature's Prophet",
+    "portrait": "/assets/heroes/53.png"
+  },
+  "54": {
+    "id": 54,
+    "name": "Lifestealer",
+    "portrait": "/assets/heroes/54.png"
+  },
+  "55": {
+    "id": 55,
+    "name": "Dark Seer",
+    "portrait": "/assets/heroes/55.png"
+  },
+  "56": {
+    "id": 56,
+    "name": "Clinkz",
+    "portrait": "/assets/heroes/56.png"
+  },
+  "57": {
+    "id": 57,
+    "name": "Omniknight",
+    "portrait": "/assets/heroes/57.png"
+  },
+  "58": {
+    "id": 58,
+    "name": "Enchantress",
+    "portrait": "/assets/heroes/58.png"
+  },
+  "59": {
+    "id": 59,
+    "name": "Huskar",
+    "portrait": "/assets/heroes/59.png"
+  },
+  "60": {
+    "id": 60,
+    "name": "Night Stalker",
+    "portrait": "/assets/heroes/60.png"
+  },
+  "61": {
+    "id": 61,
+    "name": "Broodmother",
+    "portrait": "/assets/heroes/61.png"
+  },
+  "62": {
+    "id": 62,
+    "name": "Bounty Hunter",
+    "portrait": "/assets/heroes/62.png"
+  },
+  "63": {
+    "id": 63,
+    "name": "Weaver",
+    "portrait": "/assets/heroes/63.png"
+  },
+  "64": {
+    "id": 64,
+    "name": "Jakiro",
+    "portrait": "/assets/heroes/64.png"
+  },
+  "65": {
+    "id": 65,
+    "name": "Batrider",
+    "portrait": "/assets/heroes/65.png"
+  },
+  "66": {
+    "id": 66,
+    "name": "Chen",
+    "portrait": "/assets/heroes/66.png"
+  },
+  "67": {
+    "id": 67,
+    "name": "Spectre",
+    "portrait": "/assets/heroes/67.png"
+  },
+  "68": {
+    "id": 68,
+    "name": "Ancient Apparition",
+    "portrait": "/assets/heroes/68.png"
+  },
+  "69": {
+    "id": 69,
+    "name": "Doom",
+    "portrait": "/assets/heroes/69.png"
+  },
+  "70": {
+    "id": 70,
+    "name": "Ursa",
+    "portrait": "/assets/heroes/70.png"
+  },
+  "71": {
+    "id": 71,
+    "name": "Spirit Breaker",
+    "portrait": "/assets/heroes/71.png"
+  },
+  "72": {
+    "id": 72,
+    "name": "Gyrocopter",
+    "portrait": "/assets/heroes/72.png"
+  },
+  "73": {
+    "id": 73,
+    "name": "Alchemist",
+    "portrait": "/assets/heroes/73.png"
+  },
+  "74": {
+    "id": 74,
+    "name": "Invoker",
+    "portrait": "/assets/heroes/74.png"
+  },
+  "75": {
+    "id": 75,
+    "name": "Silencer",
+    "portrait": "/assets/heroes/75.png"
+  },
+  "76": {
+    "id": 76,
+    "name": "Outworld Devourer",
+    "portrait": "/assets/heroes/76.png"
+  },
+  "77": {
+    "id": 77,
+    "name": "Lycan",
+    "portrait": "/assets/heroes/77.png"
+  },
+  "78": {
+    "id": 78,
+    "name": "Brewmaster",
+    "portrait": "/assets/heroes/78.png"
+  },
+  "79": {
+    "id": 79,
+    "name": "Shadow Demon",
+    "portrait": "/assets/heroes/79.png"
+  },
+  "80": {
+    "id": 80,
+    "name": "Lone Druid",
+    "portrait": "/assets/heroes/80.png"
+  },
+  "81": {
+    "id": 81,
+    "name": "Chaos Knight",
+    "portrait": "/assets/heroes/81.png"
+  },
+  "82": {
+    "id": 82,
+    "name": "Meepo",
+    "portrait": "/assets/heroes/82.png"
+  },
+  "83": {
+    "id": 83,
+    "name": "Treant Protector",
+    "portrait": "/assets/heroes/83.png"
+  },
+  "84": {
+    "id": 84,
+    "name": "Ogre Magi",
+    "portrait": "/assets/heroes/84.png"
+  },
+  "85": {
+    "id": 85,
+    "name": "Undying",
+    "portrait": "/assets/heroes/85.png"
+  },
+  "86": {
+    "id": 86,
+    "name": "Rubick",
+    "portrait": "/assets/heroes/86.png"
+  },
+  "87": {
+    "id": 87,
+    "name": "Disruptor",
+    "portrait": "/assets/heroes/87.png"
+  },
+  "88": {
+    "id": 88,
+    "name": "Nyx Assassin",
+    "portrait": "/assets/heroes/88.png"
+  },
+  "89": {
+    "id": 89,
+    "name": "Naga Siren",
+    "portrait": "/assets/heroes/89.png"
+  },
+  "90": {
+    "id": 90,
+    "name": "Keeper of the Light",
+    "portrait": "/assets/heroes/90.png"
+  },
+  "91": {
+    "id": 91,
+    "name": "Io",
+    "portrait": "/assets/heroes/91.png"
+  },
+  "92": {
+    "id": 92,
+    "name": "Visage",
+    "portrait": "/assets/heroes/92.png"
+  },
+  "93": {
+    "id": 93,
+    "name": "Slark",
+    "portrait": "/assets/heroes/93.png"
+  },
+  "94": {
+    "id": 94,
+    "name": "Medusa",
+    "portrait": "/assets/heroes/94.png"
+  },
+  "95": {
+    "id": 95,
+    "name": "Troll Warlord",
+    "portrait": "/assets/heroes/95.png"
+  },
+  "96": {
+    "id": 96,
+    "name": "Centaur Warrunner",
+    "portrait": "/assets/heroes/96.png"
+  },
+  "97": {
+    "id": 97,
+    "name": "Magnus",
+    "portrait": "/assets/heroes/97.png"
+  },
+  "98": {
+    "id": 98,
+    "name": "Timbersaw",
+    "portrait": "/assets/heroes/98.png"
+  },
+  "99": {
+    "id": 99,
+    "name": "Bristleback",
+    "portrait": "/assets/heroes/99.png"
+  },
+  "100": {
+    "id": 100,
+    "name": "Tusk",
+    "portrait": "/assets/heroes/100.png"
+  },
+  "101": {
+    "id": 101,
+    "name": "Skywrath Mage",
+    "portrait": "/assets/heroes/101.png"
+  },
+  "102": {
+    "id": 102,
+    "name": "Abaddon",
+    "portrait": "/assets/heroes/102.png"
+  },
+  "103": {
+    "id": 103,
+    "name": "Elder Titan",
+    "portrait": "/assets/heroes/103.png"
+  },
+  "104": {
+    "id": 104,
+    "name": "Legion Commander",
+    "portrait": "/assets/heroes/104.png"
+  },
+  "105": {
+    "id": 105,
+    "name": "Techies",
+    "portrait": "/assets/heroes/105.png"
+  },
+  "106": {
+    "id": 106,
+    "name": "Ember Spirit",
+    "portrait": "/assets/heroes/106.png"
+  },
+  "107": {
+    "id": 107,
+    "name": "Earth Spirit",
+    "portrait": "/assets/heroes/107.png"
+  },
+  "108": {
+    "id": 108,
+    "name": "Underlord",
+    "portrait": "/assets/heroes/108.png"
+  },
+  "109": {
+    "id": 109,
+    "name": "Terrorblade",
+    "portrait": "/assets/heroes/109.png"
+  },
+  "110": {
+    "id": 110,
+    "name": "Phoenix",
+    "portrait": "/assets/heroes/110.png"
+  },
+  "111": {
+    "id": 111,
+    "name": "Oracle",
+    "portrait": "/assets/heroes/111.png"
+  },
+  "112": {
+    "id": 112,
+    "name": "Winter Wyvern",
+    "portrait": "/assets/heroes/112.png"
+  },
+  "113": {
+    "id": 113,
+    "name": "Arc Warden",
+    "portrait": "/assets/heroes/113.png"
+  },
+  "114": {
+    "id": 114,
+    "name": "Monkey King",
+    "portrait": "/assets/heroes/114.png"
+  },
+  "119": {
+    "id": 119,
+    "name": "Dark Willow",
+    "portrait": "/assets/heroes/119.png"
+  },
+  "120": {
+    "id": 120,
+    "name": "Pangolier",
+    "portrait": "/assets/heroes/120.png"
+  },
+  "121": {
+    "id": 121,
+    "name": "Grimstroke",
+    "portrait": "/assets/heroes/121.png"
+  },
+  "123": {
+    "id": 123,
+    "name": "Hoodwink",
+    "portrait": "/assets/heroes/123.png"
+  },
+  "126": {
+    "id": 126,
+    "name": "Void Spirit",
+    "portrait": "/assets/heroes/126.png"
+  },
+  "128": {
+    "id": 128,
+    "name": "Snapfire",
+    "portrait": "/assets/heroes/128.png"
+  },
+  "129": {
+    "id": 129,
+    "name": "Mars",
+    "portrait": "/assets/heroes/129.png"
+  },
+  "131": {
+    "id": 131,
+    "name": "Ring Master",
+    "portrait": "/assets/heroes/131.png"
+  },
+  "135": {
+    "id": 135,
+    "name": "Dawnbreaker",
+    "portrait": "/assets/heroes/135.png"
+  },
+  "136": {
+    "id": 136,
+    "name": "Marci",
+    "portrait": "/assets/heroes/136.png"
+  },
+  "137": {
+    "id": 137,
+    "name": "Primal Beast",
+    "portrait": "/assets/heroes/137.png"
+  },
+  "138": {
+    "id": 138,
+    "name": "Muerta",
+    "portrait": "/assets/heroes/138.png"
+  },
+  "145": {
+    "id": 145,
+    "name": "Kez",
+    "portrait": "/assets/heroes/145.png"
+  },
+  "150": {
+    "id": 150,
+    "name": "Bex",
+    "portrait": "/assets/heroes/150.png"
+  },
+  "155": {
+    "id": 155,
+    "name": "Largo",
+    "portrait": "/assets/heroes/155.png"
+  }
+}

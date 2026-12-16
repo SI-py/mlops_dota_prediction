@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "locked_at": "2026-12-09T19:35:13.453359+00:00",
+  "seed": 20261209,
+  "status": "PREREGISTERED_DEVELOPMENT_COMPARISON",
+  "development_start": "2026-11-19T00:00:00+00:00",
+  "development_end": "2026-12-09T00:00:00+00:00",
+  "target_start": "2026-11-22T00:00:00+00:00",
+  "patch_id": "61",
+  "holdout_start": "2026-12-10T00:00:00+00:00",
+  "holdout_status": "PROSPECTIVE_NOT_YET_AVAILABLE",
+  "opened_stage2_test": "development_diagnostic_only_never_independent_again",
+  "history_availability": "reconstructed_end_plus_6h",
+  "purge_seconds": 21600,
+  "validation_meta_policy": "causal_pinned_binding_time",
+  "exclude_previous_known_outcome_targets": true,
+  "candidates": [
+    {
+      "name": "raw_roster_ridge_005",
+      "kind": "roster",
+      "C": 0.005,
+      "offset": false
+    },
+    {
+      "name": "raw_roster_ridge_02",
+      "kind": "roster",
+      "C": 0.02,
+      "offset": false
+    },
+    {
+      "name": "prior_roster_residual",
+      "kind": "roster",
+      "C": 0.005,
+      "offset": true
+    },
+    {
+      "name": "prior_roster_meta_residual",
+      "kind": "roster_meta",
+      "C": 0.005,
+      "offset": true
+    },
+    {
+      "name": "side_specific_ridge",
+      "kind": "side_specific",
+      "C": 0.005,
+      "offset": true
+    },
+    {
+      "name": "histogram_challenger",
+      "kind": "histogram",
+      "C": null,
+      "offset": false
+    }
+  ],
+  "folds": [
+    {
+      "name": "november",
+      "calibration_start": "2026-11-28T00:00:00+00:00",
+      "validation_start": "2026-11-29T00:00:00+00:00",
+      "validation_end": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "name": "early_december",
+      "calibration_start": "2026-12-02T00:00:00+00:00",
+      "validation_start": "2026-12-03T00:00:00+00:00",
+      "validation_end": "2026-12-05T00:00:00+00:00"
+    },
+    {
+      "name": "december",
+      "calibration_start": "2026-12-04T00:00:00+00:00",
+      "validation_start": "2026-12-05T00:00:00+00:00",
+      "validation_end": "2026-12-07T00:00:00+00:00"
+    }
+  ],
+  "confirmation_fold": {
+    "name": "locked_development_confirmation",
+    "calibration_start": "2026-12-05T00:00:00+00:00",
+    "validation_start": "2026-12-07T00:00:00+00:00",
+    "validation_end": "2026-12-09T00:00:00+00:00"
+  },
+  "selection_metric": "match_count_weighted_logloss_on_selection_folds_only",
+  "baselines": [
+    "training_constant",
+    "causal_side_prior",
+    "clock_only",
+    "causal_hero_meta",
+    "exact_active_prior",
+    "previous_draft"
+  ],
+  "comparisons": [
+    "match_balanced",
+    "time_zero",
+    "per_phase_match_balanced",
+    "paired_match_bootstrap",
+    "paired_day_block_bootstrap"
+  ],
+  "promotion_policy": {
+    "automatic_activation": false,
+    "requires_unseen_prospective_holdout": true,
+    "requires_beating_strong_causal_baselines": true
+  },
+  "collection": {
+    "endpoint": "OpenDota /explorer",
+    "days": "2026-11-19 through 2026-12-08 UTC",
+    "modulus": 100,
+    "hourly_quota": 80,
+    "seed": 20261209,
+    "rate_cost": 10,
+    "max_attempts_per_day": 3,
+    "max_total_attempts": 60,
+    "sampling_independent_of_outcomes": true
+  },
+  "preregistration_checksum": "f87d4b6c5019402cef794a9fee1e02d91a80f87507b394ab81909bbdba9f36c9"
+}

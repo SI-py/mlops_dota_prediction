@@ -1,0 +1,11 @@
+name: dotapulse_batch
+version: '1.0.0'
+config-version: 2
+profile: dotapulse
+model-paths: [models]
+test-paths: [tests]
+clean-targets: [target, dbt_packages]
+models:
+  dotapulse_batch:
+    staging:
+      +materialized: view

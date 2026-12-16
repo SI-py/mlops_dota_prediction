@@ -1,0 +1,15 @@
+.venv/
+.local/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.env
+dist/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+output/
+.env.*
+*.bundle
+.DS_Store

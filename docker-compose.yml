@@ -1,0 +1,292 @@
+name: dotapulse
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME:-dotapulse}-app:stage2
+  pull_policy: never
+  build: .
+  restart: unless-stopped
+  stop_grace_period: 35s
+  environment: &env
+    DOTAPULSE_DATABASE_URL: postgresql://pulse:pulse_local@postgres:5432/pulse
+    DOTAPULSE_KAFKA_BOOTSTRAP: kafka:9092
+    DOTAPULSE_MODEL_PATH: /app/artifacts/bootstrap_model.json
+    DOTAPULSE_MAX_LIVE_MATCHES: ${DOTAPULSE_MAX_LIVE_MATCHES:-5}
+    DOTAPULSE_LIVE_ENABLED: ${DOTAPULSE_LIVE_ENABLED:-true}
+  logging:
+    driver: json-file
+    options: {max-size: '10m', max-file: '3'}
+services:
+  postgres:
+    image: postgres:17.6-alpine@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
+    environment: {POSTGRES_USER: pulse, POSTGRES_PASSWORD: pulse_local, POSTGRES_DB: pulse}
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U pulse -d pulse']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  kafka:
+    image: apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes: [kafka_data:/var/lib/kafka/data]
+    healthcheck:
+      test: [CMD-SHELL, '/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null']
+      interval: 10s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+  init:
+    <<: *app
+    restart: 'no'
+    command: [python, -m, dotapulse.worker, init]
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+  stream-worker:
+    <<: *app
+    command: [python, -m, dotapulse.worker, stream]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -m, dotapulse.worker, health, stream]
+      interval: 15s
+      timeout: 5s
+      start_period: 45s
+      retries: 4
+  steam-collector:
+    <<: *app
+    profiles: [steam]
+    command: [python, -m, dotapulse.worker, steam]
+    secrets:
+      - steam_web_api_key
+    depends_on:
+      init: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -m, dotapulse.worker, health, steam_collector]
+      interval: 15s
+      timeout: 5s
+      start_period: 45s
+      retries: 4
+  inference-worker:
+    <<: *app
+    environment:
+      <<: *env
+      DOTAPULSE_DATABASE_URL: postgresql://pulse_scorer:scorer_local@postgres:5432/pulse
+    command: [python, -m, dotapulse.worker, inference]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -m, dotapulse.worker, health, inference]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 4
+  api:
+    <<: *app
+    environment:
+      <<: *env
+      DOTAPULSE_ALERT_WEBHOOK_TOKEN: ${DOTAPULSE_ALERT_WEBHOOK_TOKEN:-dotapulse-local-alerts-token}
+    command: [uvicorn, dotapulse.api:app, --host, 0.0.0.0, --port, '8000']
+    ports: ['127.0.0.1:${DOTAPULSE_API_PORT:-8800}:8000']
+    depends_on:
+      init: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  ui:
+    <<: *app
+    environment:
+      <<: *env
+      DOTAPULSE_API_URL: http://api:8000
+      DOTAPULSE_API_PORT: ${DOTAPULSE_API_PORT:-8800}
+    command: [uvicorn, dotapulse.webapp:app, --host=0.0.0.0, --port=8501]
+    ports: ['127.0.0.1:${DOTAPULSE_UI_PORT:-8508}:8501']
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8501/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7
+    environment:
+      CLICKHOUSE_USER: pulse
+      CLICKHOUSE_PASSWORD: clickhouse_local
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: '1'
+    volumes: [ch_data:/var/lib/clickhouse]
+    mem_limit: 1500m
+    healthcheck:
+      test: [CMD, clickhouse-client, --user, pulse, --password, clickhouse_local, --query, 'SELECT 1']
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+  infra-init:
+    <<: *app
+    restart: 'no'
+    user: '0:0'
+    command: [bash, -ec, 'python -m dotapulse.infrastructure; mkdir -p /data/batch /data/training /mlflow; chown -R 10001:0 /data /mlflow; chmod -R g+rwX /data /mlflow']
+    volumes: [batch_data:/data/batch, training_data:/data/training, mlflow_data:/mlflow]
+    depends_on:
+      init: {condition: service_completed_successfully}
+  mlflow:
+    image: ${COMPOSE_PROJECT_NAME:-dotapulse}-pipeline:stage2
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile.pipeline
+    environment:
+      MLFLOW_SERVER_ALLOWED_HOSTS: 'mlflow:5000,localhost:5008,127.0.0.1:5008,localhost:5000,127.0.0.1:5000'
+    command: [bash, -ec, 'mlflow db upgrade postgresql+psycopg://mlflow:mlflow_local@postgres:5432/mlflow; exec mlflow server --host 0.0.0.0 --port 5000 --workers 1 --backend-store-uri postgresql+psycopg://mlflow:mlflow_local@postgres:5432/mlflow --serve-artifacts --artifacts-destination /mlflow/artifacts']
+    volumes: [mlflow_data:/mlflow]
+    ports: ['127.0.0.1:${DOTAPULSE_MLFLOW_PORT:-5008}:5000']
+    depends_on:
+      infra-init: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:5000/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 20
+    restart: unless-stopped
+  airflow:
+    image: ${COMPOSE_PROJECT_NAME:-dotapulse}-airflow:stage2
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    environment: &batch-env
+      <<: *env
+      DOTAPULSE_PATCH_CALENDAR: /app/artifacts/patch_calendar.json
+      DOTAPULSE_BATCH_ARTIFACT_DIR: /data/batch
+      DOTAPULSE_BATCH_NETWORK_ENABLED: ${DOTAPULSE_BATCH_NETWORK_ENABLED:-true}
+      DOTAPULSE_CLICKHOUSE_URL: http://pulse:clickhouse_local@clickhouse:8123
+      DOTAPULSE_CLICKHOUSE_HOST: clickhouse
+      DOTAPULSE_CLICKHOUSE_USER: pulse
+      DOTAPULSE_CLICKHOUSE_PASSWORD: clickhouse_local
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__PARALLELISM: '1'
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: '1'
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'false'
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow_local@postgres:5432/airflow
+      AIRFLOW__WEBSERVER__SECRET_KEY: local-dotapulse-airflow-only
+      AIRFLOW__WEBSERVER__WORKERS: '1'
+      AIRFLOW__CORE__FERNET_KEY: ''
+      AIRFLOW__LOGGING__LOGGING_LEVEL: WARNING
+    command: [bash, /opt/airflow/start.sh]
+    volumes: [batch_data:/data/batch, training_data:/data/training, airflow_logs:/opt/airflow/logs]
+    ports: ['127.0.0.1:${DOTAPULSE_AIRFLOW_PORT:-8088}:8080']
+    depends_on:
+      infra-init: {condition: service_completed_successfully}
+      clickhouse: {condition: service_healthy}
+      mlflow: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'airflow jobs check --job-type SchedulerJob --local && curl --fail --silent http://localhost:8080/health >/dev/null']
+      interval: 20s
+      timeout: 15s
+      start_period: 90s
+      retries: 10
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=7d, --storage.tsdb.retention.size=256MB]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/rules:/etc/prometheus/rules:ro
+      - prometheus_data:/prometheus
+    ports: ['127.0.0.1:${DOTAPULSE_PROMETHEUS_PORT:-9098}:9090']
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://localhost:9090/-/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  grafana:
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${DOTAPULSE_GRAFANA_PASSWORD:-grafana_local}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+      GF_PLUGINS_PREINSTALL_AUTO_UPDATE: 'false'
+      DOTAPULSE_ALERT_WEBHOOK_TOKEN: ${DOTAPULSE_ALERT_WEBHOOK_TOKEN:-dotapulse-local-alerts-token}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports: ['127.0.0.1:${DOTAPULSE_GRAFANA_PORT:-3008}:3000']
+    mem_limit: 384m
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://localhost:3000/api/health']
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+  pipeline:
+    image: ${COMPOSE_PROJECT_NAME:-dotapulse}-pipeline:stage2
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile.pipeline
+    profiles: [tools]
+    environment:
+      <<: *batch-env
+      DOTAPULSE_TEST_DB: postgresql://pulse:pulse_local@postgres:5432/pulse_test
+    volumes: [batch_data:/data/batch, training_data:/data/training]
+    command: [python, -m, dotapulse.batch, status]
+    depends_on:
+      infra-init: {condition: service_completed_successfully}
+      clickhouse: {condition: service_healthy}
+  tests:
+    <<: *app
+    image: ${COMPOSE_PROJECT_NAME:-dotapulse}-pipeline:stage2
+    build:
+      context: .
+      dockerfile: Dockerfile.pipeline
+    profiles: [test]
+    restart: 'no'
+    environment:
+      <<: *env
+      DOTAPULSE_TEST_DB: postgresql://pulse:pulse_local@postgres:5432/pulse_test
+    command: [python, -m, pytest, -q, -p, no:cacheprovider]
+    depends_on:
+      init: {condition: service_completed_successfully}
+volumes:
+  pg_data:
+  kafka_data:
+  ch_data:
+  batch_data:
+  training_data:
+  mlflow_data:
+  airflow_logs:
+  prometheus_data:
+  grafana_data:
+
+secrets:
+  steam_web_api_key:
+    file: ./.local/secrets/steam_web_api_key

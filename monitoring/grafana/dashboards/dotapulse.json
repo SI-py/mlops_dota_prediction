@@ -1,0 +1,1407 @@
+{
+  "uid": "dotapulse-pipeline",
+  "title": "DotaPulse · pipeline and coverage",
+  "tags": [
+    "dotapulse",
+    "live-score"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "DotaPulse · pipeline / live coverage / model status",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 5
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Прогноз по счёту.** Модель оценивает шансы команд по разнице и общему числу убийств. Для реальных матчей и демо ведутся отдельные счётчики.\n\n**Как читать графики.** Следите за временем последнего ответа источника, очередью и активностью воркеров. Доля матчей с известным исходом показывает полноту разметки. Качество модели на новых играх ещё предстоит проверить."
+      }
+    },
+    {
+      "id": 2,
+      "title": "Scrape and PostgreSQL availability",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "description": "up = API scrape succeeded. dotapulse_postgres_up = API can reach PostgreSQL. Missing data means unknown.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"dotapulse-api\",__name__=~\"up|dotapulse_postgres_up\"}",
+          "legendFormat": "{{__name__}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "API request rate",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (route, status) (rate(dotapulse_api_requests_total[5m]))",
+          "legendFormat": "{{route}} / {{status}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "API request duration p95",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "description": " Highest finite latency bucket is 180s. If p95 falls in +Inf, histogram_quantile reports the 180s cap, not the true tail duration.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(dotapulse_api_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{route}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Worker heartbeat age",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Heartbeat is liveness; it does not demonstrate processing progress. Collector can be alive while disabled.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_min(time() - dotapulse_worker_heartbeat_timestamp_seconds, 0)",
+          "legendFormat": "{{role}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Admitted inference pending",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Only admitted work awaiting durable decision; excludes no-eligibility source observations.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_inference_pending",
+          "legendFormat": "{{source_mode}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Oldest admitted pending age",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_inference_oldest_pending_age_seconds",
+          "legendFormat": "{{source_mode}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Outbox pending",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_outbox_pending",
+          "legendFormat": "{{topic}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Oldest outbox pending age",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_outbox_oldest_pending_age_seconds",
+          "legendFormat": "{{topic}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Durable decisions by source and outcome · all models",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Stored decisions across all model kinds and releases, including historical sessions. For score model forecasts only, see /v1/system → forecast_activity.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_decisions",
+          "legendFormat": "{{source_mode}} / {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Decision count change / second",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Approximate slope of durable DB counts over 5 min, not a monotonic process counter. Data deletion can affect it.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_min(deriv(dotapulse_decisions[5m]), 0)",
+          "legendFormat": "{{source_mode}} / {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Admission → inferred_at p95 · before commit",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Stored admission-to-application-inferred_at latency, including queueing, ending before PostgreSQL commit. Historical admitted decisions, not a rolling process histogram. Legacy records without admission time are excluded. This does not measure durable commit latency. Highest finite latency bucket is 180s. If p95 falls in +Inf, histogram_quantile reports the 180s cap, not the true tail latency.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, source_mode) (dotapulse_inference_admission_to_inferred_seconds_bucket))",
+          "legendFormat": "{{source_mode}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Legacy decisions excluded from latency",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 45,
+        "w": 12,
+        "h": 8
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_inference_legacy_decisions",
+          "legendFormat": "{{source_mode}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Live collector enabled",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 12,
+        "h": 8
+      },
+      "description": "0 = disabled intentionally; no collector freshness alert. Not an inference outage.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_collector_enabled",
+          "legendFormat": "enabled",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Last successful live poll age by source",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 53,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Seconds since each provider last returned a successful response. Sources without a successful poll have no series here. Check worker status separately.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_min(time() - (dotapulse_live_source_last_success_timestamp_seconds > 0), 0)",
+          "legendFormat": "{{provider}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Live catalog coverage",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 61,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Present / fresh / eligible are current catalog coverage, not model accuracy.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_live_catalog_matches",
+          "legendFormat": "{{state}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Live catalog source age p95 · capped at 1h",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 61,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Current-population cumulative gauge counts by max_age_seconds; label_replace supplies le for histogram_quantile. Never rate(). Snapshot age in current live catalog, not event-processing latency. Highest finite source-age bucket is 3600s (1h). If p95 falls in the +Inf tail, histogram_quantile reports 3600s, not the true tail age; 3600s is a capped estimate and can hide arbitrarily older source observations.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (label_replace(dotapulse_live_source_age_matches, \"le\", \"$1\", \"max_age_seconds\", \"(.*)\")))",
+          "legendFormat": "p95",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "API budget remaining",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 12,
+        "h": 8
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_source_budget_remaining",
+          "legendFormat": "{{window}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Source circuit / backoff remaining",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 69,
+        "w": 12,
+        "h": 8
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_source_blocked_seconds",
+          "legendFormat": "blocked",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Live observed and labeled distinct matches",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 77,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Coverage only. Confirmed labels may belong to restricted holdout; no outcome-based performance calculations.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_label_coverage_matches",
+          "legendFormat": "{{state}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Live labels pending",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 77,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Distinct observed live matches without a confirmed label; not an inference queue.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_min(sum(dotapulse_label_coverage_matches{state=\"observed\"}) - sum(dotapulse_label_coverage_matches{state=\"labeled\"}), 0)",
+          "legendFormat": "pending",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Score probability cumulative bins · live vs demo",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 85,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Cumulative counts of stored Radiant win probabilities across all model kinds and releases. This measures the output distribution. Calibration requires confirmed outcomes.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_score_probability_bucket",
+          "legendFormat": "{{source_mode}} / ≤ {{le}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Sessions by source mode",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 85,
+        "w": 12,
+        "h": 8
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_sessions",
+          "legendFormat": "{{source_mode}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Alert conditions · 1 requires attention",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 93,
+        "w": 12,
+        "h": 8
+      },
+      "description": "These recording rules are shared by promtool-tested Prometheus alerts and Grafana-managed delivery.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{__name__=~\"dotapulse:alert_.*\"}",
+          "legendFormat": "{{__name__}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "title": "Worker status at last heartbeat",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 93,
+        "w": 12,
+        "h": 8
+      },
+      "description": "1 = last heartbeat reported OK. 0 = degraded, unavailable or no heartbeat. Check heartbeat age in panel 5 for stale reports.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_worker_healthy",
+          "legendFormat": "{{role}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Active model registry kind",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 101,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_active_model_info",
+          "instant": true,
+          "legendFormat": "{{model_kind}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ],
+      "description": "Current registry model kind only. Prior means pilot prior; draft_v1/draft_v2 do not imply approved model quality.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / not initialized",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 26,
+      "title": "Batch storage initialized",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 101,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_batch_initialized",
+          "instant": true,
+          "legendFormat": "initialized",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ],
+      "description": "0 means batch schema not initialized; missing batch measurements are unknown, not zero backlog.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / not initialized",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 27,
+      "title": "Batch revisions awaiting projection",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 108,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_batch_pending_revisions",
+          "instant": true,
+          "legendFormat": "pending",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ],
+      "description": "Durable batch projection backlog. No automatic batch-staleness alert without schedule/enabled gating.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / not initialized"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 28,
+      "title": "Batch canonical match count",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 108,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "dotapulse_batch_canonical_matches",
+          "instant": true,
+          "legendFormat": "canonical matches",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ],
+      "description": "Canonical batch match count, not label coverage or performance evaluation.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / not initialized",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 29,
+      "title": "Last normalized batch receipt · UTC",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 115,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(dotapulse_batch_last_normalized_timestamp_seconds > 0) * 1000",
+          "instant": true,
+          "legendFormat": "last normalized",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ],
+      "description": "Timestamp of latest normalized receipt. No data means never normalized or unavailable; 1970 is not fabricated.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "noValue": "Unknown / not initialized",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 30,
+      "title": "Latest published meta · UTC",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 115,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dotapulse-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(dotapulse_meta_last_published_timestamp_seconds > 0) * 1000",
+          "instant": true,
+          "legendFormat": "last published",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dotapulse-prometheus"
+          }
+        }
+      ],
+      "description": "Latest registry publication timestamp, not proof this meta is bound to the active model. Prior can have no_meta. No data means no published meta or unavailable.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "noValue": "Unknown / not initialized",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "value"
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  }
+}

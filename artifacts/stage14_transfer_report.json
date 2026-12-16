@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "policy": "all_draft_practice_transfer_v1",
+  "declared_at": "2026-12-10T17:12:27.915220+00:00",
+  "release_id": "live-state-d5607f90698aff205c6de524273ad62e8549c1a1f3b5d3e9ee9b7386195e2b6a",
+  "model_checksum": "2cdea717487a6053be11b1fd6710177c5cdf1d6f11b30e6a8d3d17882aaa21be",
+  "parent_model": {
+    "domain": {
+      "patch_id": "61",
+      "game_mode": 22,
+      "lobby_type": 7,
+      "max_team_score": 200
+    },
+    "checksum": "a834c7f62f976a03587701b4d4b7ff19c699adce15402898252d93bbf7945435",
+    "aggregate": {
+      "matches": 18,
+      "radiant_wins": 13
+    },
+    "model_kind": "live_score_logistic_v1",
+    "release_id": "live-state-d452ee1dbd60e29cec6d7565a56ea67894e9ad50bacd34b8946ddd4792862f9e",
+    "coefficients": [
+      0.8244877930710847,
+      0.6069729399063896
+    ],
+    "serving_gate": {
+      "reason": "tiny_sample_live_state_pilot_unvalidated",
+      "status": "EXPERIMENTAL",
+      "promotion_eligible": false,
+      "quality_claim_permitted": false
+    },
+    "calendar_hash": "43fbbd6871d6a0fe21b1b0b65a79d0ee2b43a3392034c6e5165ed4955db9ece5",
+    "feature_order": [
+      "intercept",
+      "score_diff_over_sqrt_total_plus_one"
+    ],
+    "forecast_scope": "live_state",
+    "schema_version": 4,
+    "training_recipe": {
+      "l2_score": 4.0,
+      "recipe_id": "match_balanced_score_logistic_l2_v1",
+      "calibration": "none_tiny_sample",
+      "l2_intercept": 1.0,
+      "feature_order": [
+        "intercept",
+        "score_diff_over_sqrt_total_plus_one"
+      ],
+      "max_iterations": 100,
+      "minimum_matches": 16,
+      "gradient_tolerance": 1e-10,
+      "match_total_weight": 1,
+      "hyperparameter_search": false,
+      "minimum_matches_per_class": 3
+    },
+    "meta_snapshot_id": null,
+    "supported_clock_s": [
+      0,
+      2400
+    ],
+    "experimental_release": {
+      "patch_id": "61",
+      "forecast_scope": "live_state"
+    },
+    "minimum_serving_support": 16,
+    "training_match_id_hashes": [
+      "101467f066e87cf24d6b48bd065dda8aab281924404cd7148a806459ac3cbf59",
+      "269653a55554dbea7d461fba53032e53f3c061b9c23124b5c56a2f41a7d69702",
+      "3ef176641be955b6e8b752082126d52d785da03cc44383e5fc472d4022626eb0",
+      "454308e82527bafb7d3e0d514e8a1d5c6572f69e4ee92d5cd9ea728bee12d452",
+      "4bf191edb2b2347b5949d1b40ffbe4166d940c4d29a5f2a8b680c6c63d65bad6",
+      "5f7f0abd8fe56a86e97652e8565ca6975bf5ad4158c3f1e25c6d41fe4bb57848",
+      "618496b44641118a5957b18ac878974122b11215817ece00b338b85abbd7a435",
+      "6bcd836065e17c98d75074cadd1e0208d62c3c49c45c6af6571b087966235187",
+      "72840a68f60005672dfbed1ff522b558016aa000b29501211d0fa466fb50980c",
+      "736b6bd6cdde32bbb767c19e5134e60411eb07cda9c9800e86cf8780a66d1654",
+      "7f749feaa2856b47d218a33bb6dabb8441da85e40ba79db4725a1810905739e9",
+      "825cead5a058615b58f3aa3bc78f4812a3d3492ca34769b72dcba7d4b466a064",
+      "84afdf502673d40631c064cf4354173c7a33d56fafcf6e322b3828ebf063645c",
+      "942c121bffcc8a1fbd8072e7826dc6aeb7c8770d706d1500989638f39555cfaf",
+      "a718ddb238182fa489695906a7536c170477d86be514c76160dac61555ded087",
+      "c6a7bd1a1264918ba921ccd7d8f875b44031b7c9418d9c30034dd12162399836",
+      "e14aa9ad0b22fedb92a57c6d74943ac5bb398b06cc0688a149cde4bfe52f2d42",
+      "ffcc0319fba99663f1f4034137f8c6bdc0e7905ad3a3a3288ec086e884c984dc"
+    ],
+    "training_provenance_hash": "7353260ebefdf4a43709b97b9c3ee59512e757b372a11a906b703311bfa9145a",
+    "known_outcome_match_id_hashes": [
+      "101467f066e87cf24d6b48bd065dda8aab281924404cd7148a806459ac3cbf59",
+      "269653a55554dbea7d461fba53032e53f3c061b9c23124b5c56a2f41a7d69702",
+      "3ef176641be955b6e8b752082126d52d785da03cc44383e5fc472d4022626eb0",
+      "454308e82527bafb7d3e0d514e8a1d5c6572f69e4ee92d5cd9ea728bee12d452",
+      "4bf191edb2b2347b5949d1b40ffbe4166d940c4d29a5f2a8b680c6c63d65bad6",
+      "5f7f0abd8fe56a86e97652e8565ca6975bf5ad4158c3f1e25c6d41fe4bb57848",
+      "618496b44641118a5957b18ac878974122b11215817ece00b338b85abbd7a435",
+      "6bcd836065e17c98d75074cadd1e0208d62c3c49c45c6af6571b087966235187",
+      "72840a68f60005672dfbed1ff522b558016aa000b29501211d0fa466fb50980c",
+      "736b6bd6cdde32bbb767c19e5134e60411eb07cda9c9800e86cf8780a66d1654",
+      "7f749feaa2856b47d218a33bb6dabb8441da85e40ba79db4725a1810905739e9",
+      "825cead5a058615b58f3aa3bc78f4812a3d3492ca34769b72dcba7d4b466a064",
+      "84afdf502673d40631c064cf4354173c7a33d56fafcf6e322b3828ebf063645c",
+      "942c121bffcc8a1fbd8072e7826dc6aeb7c8770d706d1500989638f39555cfaf",
+      "a718ddb238182fa489695906a7536c170477d86be514c76160dac61555ded087",
+      "c6a7bd1a1264918ba921ccd7d8f875b44031b7c9418d9c30034dd12162399836",
+      "e14aa9ad0b22fedb92a57c6d74943ac5bb398b06cc0688a149cde4bfe52f2d42",
+      "ffcc0319fba99663f1f4034137f8c6bdc0e7905ad3a3a3288ec086e884c984dc"
+    ]
+  },
+  "parent_publication": {
+    "policy": "verified_live_state_experiment_v1",
+    "checksum": "cc8ce6862de553510450119593876f377096a36f6457de8d6bacd6085c21fb66",
+    "tracking": {
+      "run_id": "5c786362aa18447eb59d28ed02176ba3",
+      "version": "1",
+      "experiment": "DotaPulseLiveState",
+      "tracking_uri": "http://mlflow:5000",
+      "registered_model": "DotaPulseLiveState"
+    },
+    "release_id": "live-state-d452ee1dbd60e29cec6d7565a56ea67894e9ad50bacd34b8946ddd4792862f9e",
+    "serving_gate": {
+      "reason": "tiny_sample_live_state_pilot_unvalidated",
+      "status": "EXPERIMENTAL",
+      "promotion_eligible": false,
+      "quality_claim_permitted": false
+    },
+    "model_checksum": "a834c7f62f976a03587701b4d4b7ff19c699adce15402898252d93bbf7945435",
+    "prepared_files": {
+      "model.json": "0b824587f0631f815b013b57987ae4b1a1c7f968b20edfc09ff991a1b1dfe1d3",
+      "report.json": "e25944463ac0531da6f58799e21bce31f58bd4c88da8f3803a88dd92a01ac311",
+      "protocol.json": "ade84d496029c94c7e5fb0b474a09e6e14e5ce068d71ae90ad627cd9738aca6b",
+      "safe_rows.json": "43ad04ac5d26763d31173cc27bafdcd67ff58ef9f15b3c82917bc51e9cef499f",
+      "provenance.json": "978fe9b11e7b141fa9ccbda95f47e59cd28e60ba91d09ab5b953e7a549b5e741"
+    },
+    "ready_checksum": "47200d16eca88a20aaf928041ec19d084a7e11d00d91487407262098a92cccaa",
+    "schema_version": 1,
+    "training_report": {
+      "rows": 108,
+      "status": "EXPERIMENTAL",
+      "checksum": "0e1a8a028b18b230875ffba8c4462d7de75c5c2c22d1dd1aa0bc129c76039812",
+      "aggregate": {
+        "matches": 18,
+        "radiant_wins": 13
+      },
+      "model_kind": "live_score_logistic_v1",
+      "release_id": "live-state-d452ee1dbd60e29cec6d7565a56ea67894e9ad50bacd34b8946ddd4792862f9e",
+      "source_max": "2026-12-09T20:58:20+00:00",
+      "source_min": "2026-12-09T19:35:00+00:00",
+      "limitations": [
+        "Tiny single-evening dataset; no established predictive advantage or calibration.",
+        "Historical successful-decision upper bounds select a biased subset of observations.",
+        "Only observed scores affect this model; clock gates supported domain, not probability.",
+        "No gold, objectives, hero-strength or trajectory features; no labels from protected window."
+      ],
+      "coefficients": [
+        0.8244877930710847,
+        0.6069729399063896
+      ],
+      "serving_gate": {
+        "reason": "tiny_sample_live_state_pilot_unvalidated",
+        "status": "EXPERIMENTAL",
+        "promotion_eligible": false,
+        "quality_claim_permitted": false
+      },
+      "schema_version": 1,
+      "training_recipe": {
+        "l2_score": 4.0,
+        "recipe_id": "match_balanced_score_logistic_l2_v1",
+        "calibration": "none_tiny_sample",
+        "l2_intercept": 1.0,
+        "feature_order": [
+          "intercept",
+          "score_diff_over_sqrt_total_plus_one"
+        ],
+        "max_iterations": 100,
+        "minimum_matches": 16,
+        "gradient_tolerance": 1e-10,
+        "match_total_weight": 1,
+        "hyperparameter_search": false,
+        "minimum_matches_per_class": 3
+      },
+      "holdout_evaluated": false,
+      "independent_matches": 18,
+      "training_provenance": {
+        "rejected_rows": {
+          "unsupported_clock": 8,
+          "protected_or_unknown_window": 1
+        },
+        "legacy_admission": "verified_decision_upper_bound",
+        "safe_rows_sha256": "43ad04ac5d26763d31173cc27bafdcd67ff58ef9f15b3c82917bc51e9cef499f",
+        "protocol_checksum": "19550ff331c645b368d7ad9692096eabc5e0fb590f31884895da4742855b6ce0",
+        "source_dataset_id": "74d78d73fcd655b8040e1b7fae0ec43a84b8ea9346f0ad970c24c541af83337d",
+        "source_ready_checksum": "9c53420e924486c2b5a4faa8d59e873f2de7d75d63c3948fc4f7e8c18be0b1c2",
+        "training_patch_policy": "major_calendar_from_confirmed_start_legacy_pin_unknown",
+        "source_snapshot_sha256": "5b83626d0b0c49fd39c652e171a3f2bb0296aa99ab5a86e0129c1c0def179d04"
+      },
+      "optimizer_iterations": 5,
+      "future_evaluation_start": "2026-12-13T00:00:00+00:00",
+      "quality_claim_permitted": false,
+      "training_provenance_hash": "7353260ebefdf4a43709b97b9c3ee59512e757b372a11a906b703311bfa9145a",
+      "out_of_sample_evaluation_performed": false
+    }
+  },
+  "supported_serving_domain": {
+    "game_mode": 22,
+    "lobby_types": [
+      1,
+      7
+    ],
+    "patch_id": "61",
+    "max_team_score": 200
+  },
+  "serving_gate": {
+    "reason": "tiny_sample_live_state_pilot_unvalidated",
+    "status": "EXPERIMENTAL",
+    "promotion_eligible": false,
+    "quality_claim_permitted": false
+  },
+  "independent_matches": 18,
+  "fit_performed": false,
+  "holdout_evaluated": false,
+  "quality_claim_permitted": false,
+  "limitation": "22/1 is outside the 22/7 training cohort; no calibration or accuracy claim",
+  "tracking": {
+    "experiment": "DotaPulseLiveState",
+    "run_id": "4348028ef3434eff856da39a4cb3e0e1",
+    "registered_model": "DotaPulseLiveState",
+    "version": "2",
+    "tracking_uri": "http://mlflow:5000"
+  },
+  "checksum": "57056c7f16cac6a19eb6764cb084997769bdaf6cf5d79c778ade54e350b40d51"
+}

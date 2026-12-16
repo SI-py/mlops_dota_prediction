@@ -1,0 +1,317 @@
+{
+  "patches": [
+    {
+      "patch_id": "0",
+      "name": "6.70",
+      "start_time": 1293148800
+    },
+    {
+      "patch_id": "1",
+      "name": "6.71",
+      "start_time": 1295568000
+    },
+    {
+      "patch_id": "2",
+      "name": "6.72",
+      "start_time": 1303862400
+    },
+    {
+      "patch_id": "3",
+      "name": "6.73",
+      "start_time": 1324684800
+    },
+    {
+      "patch_id": "4",
+      "name": "6.74",
+      "start_time": 1331337600
+    },
+    {
+      "patch_id": "5",
+      "name": "6.75",
+      "start_time": 1348963200
+    },
+    {
+      "patch_id": "6",
+      "name": "6.76",
+      "start_time": 1350777600
+    },
+    {
+      "patch_id": "7",
+      "name": "6.77",
+      "start_time": 1355529600
+    },
+    {
+      "patch_id": "8",
+      "name": "6.78",
+      "start_time": 1369872000
+    },
+    {
+      "patch_id": "9",
+      "name": "6.79",
+      "start_time": 1385251200
+    },
+    {
+      "patch_id": "10",
+      "name": "6.80",
+      "start_time": 1390780800
+    },
+    {
+      "patch_id": "11",
+      "name": "6.81",
+      "start_time": 1398729600
+    },
+    {
+      "patch_id": "12",
+      "name": "6.82",
+      "start_time": 1411516800
+    },
+    {
+      "patch_id": "13",
+      "name": "6.83",
+      "start_time": 1418774400
+    },
+    {
+      "patch_id": "14",
+      "name": "6.84",
+      "start_time": 1430427600
+    },
+    {
+      "patch_id": "15",
+      "name": "6.85",
+      "start_time": 1443124800
+    },
+    {
+      "patch_id": "16",
+      "name": "6.86",
+      "start_time": 1450296000
+    },
+    {
+      "patch_id": "17",
+      "name": "6.87",
+      "start_time": 1461632400
+    },
+    {
+      "patch_id": "18",
+      "name": "6.88",
+      "start_time": 1465718400
+    },
+    {
+      "patch_id": "19",
+      "name": "7.00",
+      "start_time": 1481587200
+    },
+    {
+      "patch_id": "20",
+      "name": "7.01",
+      "start_time": 1482289200
+    },
+    {
+      "patch_id": "21",
+      "name": "7.02",
+      "start_time": 1486612800
+    },
+    {
+      "patch_id": "22",
+      "name": "7.03",
+      "start_time": 1489622400
+    },
+    {
+      "patch_id": "23",
+      "name": "7.04",
+      "start_time": 1490292000
+    },
+    {
+      "patch_id": "24",
+      "name": "7.05",
+      "start_time": 1491775200
+    },
+    {
+      "patch_id": "25",
+      "name": "7.06",
+      "start_time": 1494860400
+    },
+    {
+      "patch_id": "26",
+      "name": "7.07",
+      "start_time": 1509490800
+    },
+    {
+      "patch_id": "27",
+      "name": "7.08",
+      "start_time": 1517443200
+    },
+    {
+      "patch_id": "28",
+      "name": "7.09",
+      "start_time": 1518652800
+    },
+    {
+      "patch_id": "29",
+      "name": "7.10",
+      "start_time": 1519862400
+    },
+    {
+      "patch_id": "30",
+      "name": "7.11",
+      "start_time": 1521072000
+    },
+    {
+      "patch_id": "31",
+      "name": "7.12",
+      "start_time": 1522281600
+    },
+    {
+      "patch_id": "32",
+      "name": "7.13",
+      "start_time": 1523491200
+    },
+    {
+      "patch_id": "33",
+      "name": "7.14",
+      "start_time": 1524700800
+    },
+    {
+      "patch_id": "34",
+      "name": "7.15",
+      "start_time": 1525910400
+    },
+    {
+      "patch_id": "35",
+      "name": "7.16",
+      "start_time": 1527379200
+    },
+    {
+      "patch_id": "36",
+      "name": "7.17",
+      "start_time": 1528588800
+    },
+    {
+      "patch_id": "37",
+      "name": "7.18",
+      "start_time": 1529798400
+    },
+    {
+      "patch_id": "38",
+      "name": "7.19",
+      "start_time": 1532908800
+    },
+    {
+      "patch_id": "39",
+      "name": "7.20",
+      "start_time": 1542650400
+    },
+    {
+      "patch_id": "40",
+      "name": "7.21",
+      "start_time": 1548784800
+    },
+    {
+      "patch_id": "41",
+      "name": "7.22",
+      "start_time": 1558742400
+    },
+    {
+      "patch_id": "42",
+      "name": "7.23",
+      "start_time": 1574791200
+    },
+    {
+      "patch_id": "43",
+      "name": "7.24",
+      "start_time": 1580083200
+    },
+    {
+      "patch_id": "44",
+      "name": "7.25",
+      "start_time": 1584468000
+    },
+    {
+      "patch_id": "45",
+      "name": "7.26",
+      "start_time": 1587168000
+    },
+    {
+      "patch_id": "46",
+      "name": "7.27",
+      "start_time": 1593388800
+    },
+    {
+      "patch_id": "47",
+      "name": "7.28",
+      "start_time": 1608249600
+    },
+    {
+      "patch_id": "48",
+      "name": "7.29",
+      "start_time": 1618012800
+    },
+    {
+      "patch_id": "49",
+      "name": "7.30",
+      "start_time": 1629255201
+    },
+    {
+      "patch_id": "50",
+      "name": "7.31",
+      "start_time": 1645659974
+    },
+    {
+      "patch_id": "51",
+      "name": "7.32",
+      "start_time": 1661307392
+    },
+    {
+      "patch_id": "52",
+      "name": "7.33",
+      "start_time": 1682040176
+    },
+    {
+      "patch_id": "53",
+      "name": "7.34",
+      "start_time": 1691539875
+    },
+    {
+      "patch_id": "54",
+      "name": "7.35",
+      "start_time": 1702570063
+    },
+    {
+      "patch_id": "55",
+      "name": "7.36",
+      "start_time": 1716441965
+    },
+    {
+      "patch_id": "56",
+      "name": "7.37",
+      "start_time": 1722497427
+    },
+    {
+      "patch_id": "57",
+      "name": "7.38",
+      "start_time": 1739972909
+    },
+    {
+      "patch_id": "58",
+      "name": "7.39",
+      "start_time": 1747956961
+    },
+    {
+      "patch_id": "59",
+      "name": "7.40",
+      "start_time": 1765846240
+    },
+    {
+      "patch_id": "60",
+      "name": "7.41",
+      "start_time": 1774313459
+    },
+    {
+      "patch_id": "61",
+      "name": "7.42",
+      "start_time": 1795037287
+    }
+  ],
+  "calendar_hash": "43fbbd6871d6a0fe21b1b0b65a79d0ee2b43a3392034c6e5165ed4955db9ece5",
+  "source": "https://raw.githubusercontent.com/odota/dotaconstants/master/build/patch.json",
+  "granularity": "major_patch_calendar_not_verified_server_build"
+}

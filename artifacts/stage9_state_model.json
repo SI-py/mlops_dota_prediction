@@ -1,0 +1,99 @@
+{
+  "schema_version": 4,
+  "model_kind": "live_score_logistic_v1",
+  "meta_snapshot_id": null,
+  "calendar_hash": "43fbbd6871d6a0fe21b1b0b65a79d0ee2b43a3392034c6e5165ed4955db9ece5",
+  "domain": {
+    "game_mode": 22,
+    "lobby_type": 7,
+    "patch_id": "61",
+    "max_team_score": 200
+  },
+  "supported_clock_s": [
+    0,
+    2400
+  ],
+  "feature_order": [
+    "intercept",
+    "score_diff_over_sqrt_total_plus_one"
+  ],
+  "coefficients": [
+    0.8244877930710847,
+    0.6069729399063896
+  ],
+  "aggregate": {
+    "matches": 18,
+    "radiant_wins": 13
+  },
+  "minimum_serving_support": 16,
+  "training_recipe": {
+    "recipe_id": "match_balanced_score_logistic_l2_v1",
+    "feature_order": [
+      "intercept",
+      "score_diff_over_sqrt_total_plus_one"
+    ],
+    "l2_intercept": 1.0,
+    "l2_score": 4.0,
+    "match_total_weight": 1,
+    "minimum_matches": 16,
+    "minimum_matches_per_class": 3,
+    "max_iterations": 100,
+    "gradient_tolerance": 1e-10,
+    "hyperparameter_search": false,
+    "calibration": "none_tiny_sample"
+  },
+  "training_provenance_hash": "7353260ebefdf4a43709b97b9c3ee59512e757b372a11a906b703311bfa9145a",
+  "training_match_id_hashes": [
+    "101467f066e87cf24d6b48bd065dda8aab281924404cd7148a806459ac3cbf59",
+    "269653a55554dbea7d461fba53032e53f3c061b9c23124b5c56a2f41a7d69702",
+    "3ef176641be955b6e8b752082126d52d785da03cc44383e5fc472d4022626eb0",
+    "454308e82527bafb7d3e0d514e8a1d5c6572f69e4ee92d5cd9ea728bee12d452",
+    "4bf191edb2b2347b5949d1b40ffbe4166d940c4d29a5f2a8b680c6c63d65bad6",
+    "5f7f0abd8fe56a86e97652e8565ca6975bf5ad4158c3f1e25c6d41fe4bb57848",
+    "618496b44641118a5957b18ac878974122b11215817ece00b338b85abbd7a435",
+    "6bcd836065e17c98d75074cadd1e0208d62c3c49c45c6af6571b087966235187",
+    "72840a68f60005672dfbed1ff522b558016aa000b29501211d0fa466fb50980c",
+    "736b6bd6cdde32bbb767c19e5134e60411eb07cda9c9800e86cf8780a66d1654",
+    "7f749feaa2856b47d218a33bb6dabb8441da85e40ba79db4725a1810905739e9",
+    "825cead5a058615b58f3aa3bc78f4812a3d3492ca34769b72dcba7d4b466a064",
+    "84afdf502673d40631c064cf4354173c7a33d56fafcf6e322b3828ebf063645c",
+    "942c121bffcc8a1fbd8072e7826dc6aeb7c8770d706d1500989638f39555cfaf",
+    "a718ddb238182fa489695906a7536c170477d86be514c76160dac61555ded087",
+    "c6a7bd1a1264918ba921ccd7d8f875b44031b7c9418d9c30034dd12162399836",
+    "e14aa9ad0b22fedb92a57c6d74943ac5bb398b06cc0688a149cde4bfe52f2d42",
+    "ffcc0319fba99663f1f4034137f8c6bdc0e7905ad3a3a3288ec086e884c984dc"
+  ],
+  "known_outcome_match_id_hashes": [
+    "101467f066e87cf24d6b48bd065dda8aab281924404cd7148a806459ac3cbf59",
+    "269653a55554dbea7d461fba53032e53f3c061b9c23124b5c56a2f41a7d69702",
+    "3ef176641be955b6e8b752082126d52d785da03cc44383e5fc472d4022626eb0",
+    "454308e82527bafb7d3e0d514e8a1d5c6572f69e4ee92d5cd9ea728bee12d452",
+    "4bf191edb2b2347b5949d1b40ffbe4166d940c4d29a5f2a8b680c6c63d65bad6",
+    "5f7f0abd8fe56a86e97652e8565ca6975bf5ad4158c3f1e25c6d41fe4bb57848",
+    "618496b44641118a5957b18ac878974122b11215817ece00b338b85abbd7a435",
+    "6bcd836065e17c98d75074cadd1e0208d62c3c49c45c6af6571b087966235187",
+    "72840a68f60005672dfbed1ff522b558016aa000b29501211d0fa466fb50980c",
+    "736b6bd6cdde32bbb767c19e5134e60411eb07cda9c9800e86cf8780a66d1654",
+    "7f749feaa2856b47d218a33bb6dabb8441da85e40ba79db4725a1810905739e9",
+    "825cead5a058615b58f3aa3bc78f4812a3d3492ca34769b72dcba7d4b466a064",
+    "84afdf502673d40631c064cf4354173c7a33d56fafcf6e322b3828ebf063645c",
+    "942c121bffcc8a1fbd8072e7826dc6aeb7c8770d706d1500989638f39555cfaf",
+    "a718ddb238182fa489695906a7536c170477d86be514c76160dac61555ded087",
+    "c6a7bd1a1264918ba921ccd7d8f875b44031b7c9418d9c30034dd12162399836",
+    "e14aa9ad0b22fedb92a57c6d74943ac5bb398b06cc0688a149cde4bfe52f2d42",
+    "ffcc0319fba99663f1f4034137f8c6bdc0e7905ad3a3a3288ec086e884c984dc"
+  ],
+  "serving_gate": {
+    "status": "EXPERIMENTAL",
+    "reason": "tiny_sample_live_state_pilot_unvalidated",
+    "promotion_eligible": false,
+    "quality_claim_permitted": false
+  },
+  "forecast_scope": "live_state",
+  "experimental_release": {
+    "patch_id": "61",
+    "forecast_scope": "live_state"
+  },
+  "release_id": "live-state-d452ee1dbd60e29cec6d7565a56ea67894e9ad50bacd34b8946ddd4792862f9e",
+  "checksum": "a834c7f62f976a03587701b4d4b7ff19c699adce15402898252d93bbf7945435"
+}

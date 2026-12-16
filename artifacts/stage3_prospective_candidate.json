@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "pinned_at": "2026-12-09T20:03:56.858664+00:00",
+  "status": "BLOCKED_PENDING_PROSPECTIVE_EVALUATION",
+  "holdout_protocol_checksum": "059e0ed5ea2392880edcc61638cf71470ab7d373016c065d6deab344ab73668e",
+  "development_protocol_hash": "a7c4dd9ff5890121918c092f12f54cbf095a093d0723be88d6db9da665896dee",
+  "candidate_release_id": "draft-meta-4c0a897442f95362349b3b9ac3c879e3a32f762e1a8c9c1ebf5085032346b613",
+  "job_key": "6308ff46daed2111626d39163cccb657b093cb3b4399271cf56f3ba01ae60086",
+  "ready_hash": "836ddb39a3c9e803f437ce5cf7fd16889eab79e2cfe737368890f65d5ff46b26",
+  "research_report_hash": "f33654b3200fd5624e252ad2639c20bb9769c06d3152a01ca5bee88711ab3c41",
+  "frozen_baselines_hash": "2de8e67ca15d840245800a43f32f350faa67089bd028dc17dca256f71cfa9a91",
+  "baseline_publication_addendum": {
+    "registered_before_holdout": true,
+    "additional_comparator": "causal_hero_meta",
+    "reason": "Development comparison shows hero-meta-only is competitive; superiority over this simpler method is not established. Preserve its frozen coefficients/calibration and include it in prospective qualification.",
+    "original_window_sampling_and_primary_metric_unchanged": true
+  },
+  "comparators": [
+    "causal_side_prior",
+    "clock_only",
+    "training_constant",
+    "exact_active_prior",
+    "previous_draft",
+    "causal_hero_meta"
+  ],
+  "selection_policy": "Exactly one candidate pinned; do not reselect after prospective outcomes. If simpler hero-meta is competitive, prefer it or collect more evidence; do not claim new model superiority.",
+  "automatic_activation": false,
+  "checksum": "b2da733e5ea056bc9f4b58a4ed22ff63582095f83b64e252b7c6dff8f1ecae7b"
+}

@@ -1,0 +1,33 @@
+version: 2
+sources:
+  - name: batch
+    schema: "{{ env_var('DOTAPULSE_CLICKHOUSE_DATABASE', 'default') }}"
+    tables:
+      - name: completed_match_revisions
+models:
+  - name: stg_completed_revisions
+    columns:
+      - name: revision
+        tests: [unique, not_null]
+      - name: match_id
+        tests: [not_null]
+      - name: outcome_available_at
+        tests: [not_null]
+  - name: completed_matches
+    columns:
+      - name: match_id
+        tests: [unique, not_null]
+      - name: revision
+        tests: [unique, not_null]
+      - name: source_hash
+        tests: [not_null]
+  - name: hero_daily
+    columns:
+      - name: hero_id
+        tests: [not_null]
+      - name: day
+        tests: [not_null]
+  - name: meta_inputs
+    columns:
+      - name: match_id
+        tests: [unique, not_null]
