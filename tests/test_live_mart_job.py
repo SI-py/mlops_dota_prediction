@@ -255,7 +255,7 @@ def test_batch_tombstone_retracts_new_live_dataset_but_preserves_old_version(db,
     assert job.execute() == old
 
 
-def test_two_live_providers_share_session_but_only_opendota_enters_historical_mart(db):
+def test_two_live_providers_share_session_and_enter_mart_once_each(db):
     storage, model = db
     raw = frame("two-provider-mart")
     ingest(db, [raw])
@@ -271,8 +271,12 @@ def test_two_live_providers_share_session_but_only_opendota_enters_historical_ma
     snapshot = snapshot_inputs(storage, None)
     assert len({r["session"]["analysis_session_id"] for r in snapshot["observations"]}) == 1
     mart = build_live_mart(builder_inputs(snapshot))
-    assert mart["report"]["rejection_reasons"] == {"unsupported_source_adapter": 1}
-    assert [r["provenance"]["source_adapter"] for r in mart["rows"]] == ["opendota_live_v1"]
+    assert mart["report"]["rejection_reasons"] == {}
+    assert [r["provenance"]["source_adapter"] for r in mart["rows"]] == [
+        "opendota_live_v1",
+        "steam_realtime_v1",
+    ]
+    assert [r["sample_weight"] for r in mart["rows"]] == [0.5, 0.5]
     # An imported detail establishes that this apparent live tick was already post-result.
     assert storage.finalize_outcome(
         raw["match_id"], raw_body=result, observed_at=utcnow() - timedelta(days=1)
@@ -280,7 +284,4 @@ def test_two_live_providers_share_session_but_only_opendota_enters_historical_ma
     assert storage.finalize_outcome(raw["match_id"], raw_body=result)
     rebuilt = build_live_mart(builder_inputs(snapshot_inputs(storage, None)))
     assert not rebuilt["rows"]
-    assert rebuilt["report"]["rejection_reasons"] == {
-        "unsupported_source_adapter": 1,
-        "receipt_after_outcome": 1,
-    }
+    assert rebuilt["report"]["rejection_reasons"] == {"receipt_after_outcome": 2}

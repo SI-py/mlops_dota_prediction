@@ -26,6 +26,34 @@ GATE = {
     "promotion_eligible": False,
     "quality_claim_permitted": False,
 }
+CLOCK_FEATURES = [FEATURE_ORDER[1], "normalized_score_x_centered_clock"]
+CLOCK_RECIPE = {
+    "recipe_id": "match_balanced_symmetric_clock_l2_v2",
+    "feature_order": CLOCK_FEATURES,
+    "l2_score": 2.0,
+    "l2_clock_interaction": 4.0,
+    "match_total_weight": 1,
+    "intercept": False,
+    "hyperparameter_search": False,
+}
+CLOCK_GATE = {
+    **GATE,
+    "reason": "experimental_symmetric_clock_no_prospective_validation",
+}
+
+
+def score_logit(payload, feature, clock):
+    a, b = payload["coefficients"]
+    if payload.get("training_recipe") == CLOCK_RECIPE:
+        return feature * (a + b * (clock / 1200 - 1))
+    return a + b * feature
+
+
+def score_probability(payload, feature, clock):
+    score = score_logit(payload, feature, clock)
+    return 1 / (1 + math.exp(-max(-40, min(40, score))))
+
+
 TRANSFER_POLICY = "all_draft_practice_transfer_v1"
 TRANSFER_DOMAIN = {
     "game_mode": 22,
@@ -76,14 +104,15 @@ def validate_payload(payload):
     matches, wins = aggregate.get("matches"), aggregate.get("radiant_wins")
     hashes = payload.get("training_match_id_hashes")
     coefficients = payload.get("coefficients")
+    symmetric = payload.get("training_recipe") == CLOCK_RECIPE
     if (
         type(payload.get("schema_version")) is not int
         or payload["schema_version"] != 4
         or payload.get("model_kind") != MODEL_KIND
         or payload.get("release_id") != "live-state-" + canonical_hash(identity)
-        or payload.get("serving_gate") != GATE
-        or payload.get("training_recipe") != RECIPE
-        or payload.get("feature_order") != FEATURE_ORDER
+        or payload.get("serving_gate") != (CLOCK_GATE if symmetric else GATE)
+        or payload.get("training_recipe") != (CLOCK_RECIPE if symmetric else RECIPE)
+        or payload.get("feature_order") != (CLOCK_FEATURES if symmetric else FEATURE_ORDER)
         or payload.get("forecast_scope") != "live_state"
         or payload.get("experimental_release") != {"patch_id": "61", "forecast_scope": "live_state"}
         or payload.get("supported_clock_s") != [0, 2400]
@@ -105,22 +134,20 @@ def validate_payload(payload):
         or any(
             type(c) not in (int, float) or not math.isfinite(c) or abs(c) > 10 for c in coefficients
         )
-        or coefficients[1] <= 1e-8
+        or (coefficients[0] <= abs(coefficients[1]) if symmetric else coefficients[1] <= 1e-8)
         or not _hash(payload.get("training_provenance_hash"))
         or not _hash(payload.get("calendar_hash"))
     ):
         raise ValueError("invalid experimental live-state bundle")
     if "domain_transfer" in payload or "supported_serving_domain" in payload:
         parent = transfer_parent(payload)
-        if (
-            payload.get("supported_serving_domain") != TRANSFER_DOMAIN
-            or payload.get("domain_transfer")
-            != {
-                "policy_id": TRANSFER_POLICY,
-                "source_release_id": parent["release_id"],
-                "source_bundle_checksum": parent["checksum"],
-            }
-        ):
+        if payload.get("supported_serving_domain") != TRANSFER_DOMAIN or payload.get(
+            "domain_transfer"
+        ) != {
+            "policy_id": TRANSFER_POLICY,
+            "source_release_id": parent["release_id"],
+            "source_bundle_checksum": parent["checksum"],
+        }:
             raise ValueError("invalid fixed-weight transfer lineage")
         validate_payload({k: v for k, v in parent.items() if k != "checksum"})
     return payload
@@ -165,20 +192,29 @@ def predict(payload, observation):
     except ValueError:
         reason = reason or "missing_or_invalid_live_scores"
     probability = None
+    features = {}
+    symmetric = payload.get("training_recipe") == CLOCK_RECIPE
     if not reason:
-        score = payload["coefficients"][0] + payload["coefficients"][1] * feature
-        probability = 1 / (1 + math.exp(-max(-40, min(40, score))))
+        probability = score_probability(payload, feature, clock)
+        features[FEATURE_ORDER[1]] = feature
+        if symmetric:
+            features[CLOCK_FEATURES[1]] = feature * (clock / 1200 - 1)
     return {
         "probability_radiant": probability,
         "prediction_status": "UNAVAILABLE" if reason else "AVAILABLE",
-        "reason": reason or "experimental_score_state_tiny_sample_not_validated",
+        "reason": reason
+        or (
+            CLOCK_GATE["reason"]
+            if symmetric
+            else "experimental_score_state_tiny_sample_not_validated"
+        ),
         "model_kind": MODEL_KIND,
         "model_validation_status": "EXPERIMENTAL",
         "quality_claim_permitted": False,
         "forecast_scope": "live_state",
         "support_matches": payload["aggregate"]["matches"],
         "minimum_serving_support": MIN_MATCHES,
-        "features": {} if reason else {FEATURE_ORDER[1]: feature},
+        "features": features,
         "meta_snapshot_id": None,
         "out_of_training_cohort": (data.get("game_mode"), data.get("lobby_type")) != (22, 7),
         "training_cohort": {"game_mode": 22, "lobby_type": 7},

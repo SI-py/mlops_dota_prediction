@@ -168,6 +168,17 @@ services:
       start_period: 30s
       retries: 20
     restart: unless-stopped
+  registry-init:
+    image: ${COMPOSE_PROJECT_NAME:-dotapulse}-pipeline:stage2
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile.pipeline
+    environment: *env
+    command: [python, -m, dotapulse.packaged_registry]
+    depends_on:
+      mlflow: {condition: service_healthy}
+    restart: 'no'
   airflow:
     image: ${COMPOSE_PROJECT_NAME:-dotapulse}-airflow:stage2
     pull_policy: never

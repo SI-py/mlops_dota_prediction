@@ -7,6 +7,7 @@ RUN groupadd --gid 10001 pulse && useradd --uid 10001 --gid pulse --create-home 
 COPY src src
 COPY artifacts/bootstrap_model.json artifacts/patch_calendar.json artifacts/
 COPY artifacts/stage9_state_model.json artifacts/
+COPY artifacts/score_v3.json artifacts/score_protocol.json artifacts/score_evaluation.json artifacts/
 COPY artifacts/stage14_transfer_model.json artifacts/stage14_transfer_report.json artifacts/
 COPY artifacts/stage3_prospective_holdout.json artifacts/
 COPY tests tests

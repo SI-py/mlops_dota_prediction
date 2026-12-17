@@ -14,6 +14,9 @@ from .model import ModelBundle
 from .storage import Storage
 
 POLICY = "verified_live_state_experiment_v1"
+PACKAGED_SCORE_POLICY = "reviewed_packaged_score_v3"
+SCORE_MODEL_SHA = "e85c55568fda85ef7afb2f926957f4308933e0d07353220ef161ea617c29df15"
+SCORE_REPORT_SHA = "608cc4106650f2de071ba9296057f0188c41f898d70b99c2b0d57c99cf3a2061"
 
 
 def signed(body):
@@ -26,6 +29,10 @@ def check_signed(value):
 
 
 def validate_publication(model, publication):
+    if publication.get("policy") == PACKAGED_SCORE_POLICY:
+        if (model, publication) != packaged_score():
+            raise ValueError("packaged score publication mismatch")
+        return
     if model.get("domain_transfer"):
         from .live_state_transfer import validate_transfer_publication
 
@@ -178,18 +185,53 @@ def register(storage, directory, tracking_uri=None):
 PACKAGED_REPORT_CHECKSUM = "57056c7f16cac6a19eb6764cb084997769bdaf6cf5d79c778ade54e350b40d51"
 
 
+def packaged_score():
+    """Only the pinned v3 review is portable. No private mart or local tracking IDs required."""
+    from .score_release import _manual_review
+    from .score_training import ARTIFACTS, promotion_eligible
+
+    model = json.loads((ARTIFACTS / "score_v3.json").read_text())
+    report = json.loads((ARTIFACTS / "score_evaluation.json").read_text())
+    ModelBundle.from_dict(model)
+    check_signed(report)
+    if (
+        model["checksum"] != SCORE_MODEL_SHA
+        or report["checksum"] != SCORE_REPORT_SHA
+        or report["release_id"] != model["release_id"]
+        or report["training_provenance_hash"] != model["training_provenance_hash"]
+        or report["serving_gate"] != model["serving_gate"]
+        or report["promotion_eligible"] is not promotion_eligible(report)
+    ):
+        raise ValueError("packaged score differs from reviewed publication")
+    review = _manual_review(
+        report, SCORE_REPORT_SHA,
+        "Experimental v3 improved on v2 but did not beat constant 50/50 on log loss.",
+    )
+    return model, signed({
+        "policy": PACKAGED_SCORE_POLICY,
+        "release_id": model["release_id"],
+        "model_checksum": model["checksum"],
+        "serving_gate": model["serving_gate"],
+        "manual_review": review,
+        "training_report": report,
+        "counts": {k: report[k] for k in ("train_matches", "train_rows", "test_matches", "test_rows")},
+    })
+
+
 def install_packaged_release(c, bootstrap_id):
-    """Import the two immutable publications and activate them in the fresh-init transaction."""
+    """Install the reviewed history and activate v3 in the same transaction as the starter."""
     directory = Path(__file__).resolve().parents[2] / "artifacts"
     model = json.loads((directory / "stage14_transfer_model.json").read_text())
     report = json.loads((directory / "stage14_transfer_report.json").read_text())
     validate_publication(model, report)
     if report["checksum"] != PACKAGED_REPORT_CHECKSUM:
         raise ValueError("packaged release differs from reviewed publication")
+    score, score_report = packaged_score()
     previous = bootstrap_id
     for bundle, publication in (
         (report["parent_model"], report["parent_publication"]),
         (model, report),
+        (score, score_report),
     ):
         release = bundle["release_id"]
         c.execute(
@@ -225,7 +267,13 @@ def activate_registered(c, candidate_id, expected_champion):
         raise ValueError("state candidate must be verified and registered first")
     validate_publication(row["bundle"], row["report"])
     transfer = row["bundle"].get("domain_transfer")
-    if transfer:
+    # v3 is a refit, not a transfer of v2's coefficients. Its internal
+    # 22/7 -> 22/1 lineage is checked separately by ModelBundle.from_dict.
+    packaged = row["report"]["policy"] == PACKAGED_SCORE_POLICY
+    if packaged:
+        if expected_champion != row["report"]["training_report"]["champion_release_id"]:
+            raise ValueError("packaged score requires its compared predecessor")
+    elif transfer:
         parent = c.execute(
             "SELECT m.bundle,p.report FROM models m JOIN model_publications p USING(release_id) "
             "WHERE m.release_id=%s", (transfer["source_release_id"],),
@@ -266,6 +314,8 @@ def activate_registered(c, candidate_id, expected_champion):
         "quality_claim_permitted": False,
         "existing_sessions": "remain_pinned",
     }
+    if packaged:
+        evidence["manual_review"] = row["report"]["manual_review"]
     c.execute(
         "UPDATE model_default SET release_id=%s,revision=revision+1,activated_at=clock_timestamp() WHERE id=1",
         (candidate_id,),
@@ -296,7 +346,7 @@ def rollback(storage, expected_active):
             "AND release_id=%s ORDER BY id DESC LIMIT 1",
             (expected_active,),
         ).fetchone()
-        if not event or event["evidence"].get("policy") not in (POLICY, TRANSFER_POLICY):
+        if not event or event["evidence"].get("policy") not in (POLICY, TRANSFER_POLICY, PACKAGED_SCORE_POLICY):
             raise ValueError("no recorded state activation to roll back")
         previous = event["previous_release_id"]
         if pointer["release_id"] == previous:

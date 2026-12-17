@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from dotapulse.contracts import canonical_hash, normalize_live
+from dotapulse.contracts import canonical_hash, live_eligibility, normalize_live
 from dotapulse.features import build_meta_snapshot
 from dotapulse.live_mart import build_live_mart
 
@@ -16,20 +16,33 @@ def at(seconds):
     return (BASE + timedelta(seconds=seconds)).isoformat()
 
 
-def fixture(clock=60, source=60, session_id="session", score=2):
+def fixture(
+    clock=60,
+    source=60,
+    session_id="session",
+    score=2,
+    *,
+    provider=None,
+    lobby_type=7,
+    league_id=None,
+):
     raw = {
         "match_id": 123,
         "lobby_id": 456,
         "last_update_time": at(source),
         "game_time": clock,
         "game_mode": 22,
-        "lobby_type": 7,
+        "lobby_type": lobby_type,
         "radiant_score": score,
         "dire_score": 1,
         "players": [{"hero_id": i + 1, "team": i // 5, "team_slot": i % 5 + 1} for i in range(10)],
     }
     received = at(source + 5)
-    obs = normalize_live(raw, datetime.fromisoformat(received))
+    if league_id is not None:
+        raw["league_id"] = league_id
+    obs = normalize_live(raw, datetime.fromisoformat(received), source_provider=provider)
+    if lobby_type == 1:
+        obs["eligibility_reason"] = live_eligibility(obs, cohort_supported=True)
     obs.update(source_mode="LIVE_POLL", patch_id=None, binding_created_at=at(0))
     event = {
         "schema_version": 1,
@@ -53,6 +66,7 @@ def fixture(clock=60, source=60, session_id="session", score=2):
             "raw_body": body,
             "raw_sha": hashlib.sha256(body.encode()).hexdigest(),
             "received_at": received,
+            **({"source_provider": provider} if provider else {}),
         },
         "session": {
             "analysis_session_id": session_id,
@@ -87,7 +101,7 @@ def fixture(clock=60, source=60, session_id="session", score=2):
                 "duration": 3000,
                 "start_time": at(0),
                 "game_mode": 22,
-                "lobby_type": 7,
+                "lobby_type": lobby_type,
                 "roster": raw["players"],
                 "available_at": at(3600),
                 "observed_at": at(3590),
@@ -420,7 +434,7 @@ def test_duplicate_state_different_source_observation_removed():
     assert result["report"]["rejection_reasons"] == {"duplicate_state": 1}
 
 
-def test_mixed_session_mart_keeps_only_verified_opendota_version():
+def test_mixed_session_mart_rejects_relabelled_opendota_observation_and_wrong_adapter():
     data = fixture()
     legacy = data["observations"][0]
     explicit = fixture(source=75, clock=75)["observations"][0]
@@ -439,11 +453,74 @@ def test_mixed_session_mart_keeps_only_verified_opendota_version():
     wrong["payload_hash"] = canonical_hash(wrong["payload"])
     data["observations"] = [legacy, explicit, steam, wrong]
     result = build_live_mart(data)
-    assert result["report"]["rejection_reasons"] == {"unsupported_source_adapter": 2}
+    assert result["report"]["rejection_reasons"] == {
+        "unsupported_source_adapter": 1,
+        "raw_normalization_mismatch": 1,
+    }
     assert [r["features"]["game_time_s"] for r in result["rows"]] == [60, 75]
     for row in result["rows"]:
         assert row["provenance"]["source_provider"] == "opendota"
         assert row["provenance"]["source_adapter"] == "opendota_live_v1"
+
+
+@pytest.mark.parametrize(
+    "provider,adapter,lobby_type,league_id,cohort",
+    [
+        ("steam", "steam_realtime_v1", 7, 0, "ranked"),
+        ("valve_ranked", "valve_ranked_realtime_v1", 7, 0, "ranked"),
+        ("valve_league", "valve_league_realtime_v1", 1, 4567, "league"),
+    ],
+)
+def test_provider_specific_receipt_replay_and_cohort(
+    provider, adapter, lobby_type, league_id, cohort
+):
+    data = fixture(provider=provider, lobby_type=lobby_type, league_id=league_id)
+    result = build_live_mart(data)
+    assert result["contract"]["adapter_versions"][provider] == adapter
+    assert result["report"]["by_cohort"][cohort] == {"matches": 1, "observations": 1}
+    assert result["report"]["by_provider"] == {provider: 1}
+    (row,) = result["rows"]
+    assert row["cohort"] == cohort
+    assert row["provenance"]["source_provider"] == provider
+    assert row["provenance"]["source_adapter"] == adapter
+    assert row["provenance"]["lobby_type"] == lobby_type
+    assert row["provenance"]["game_mode"] == 22
+    assert row["provenance"]["match_start_time"] == at(0)
+    assert row["provenance"]["duration_s"] == 3000
+    assert set(row["features"]) == set(result["contract"]["features"])
+    data["observations"][0]["receipt"]["source_provider"] = "opendota"
+    assert build_live_mart(data)["report"]["rejection_reasons"] == {"unsupported_source_adapter": 1}
+
+
+def test_ranked_and_league_cannot_cross_by_altering_lobby_or_league_id():
+    league = fixture(provider="valve_league", lobby_type=1, league_id=100)
+    league["evidence"][0]["lobby_type"] = 7
+    assert build_live_mart(league)["report"]["rejection_reasons"] == {"evidence_cohort_mismatch": 1}
+    for data in (
+        fixture(provider="valve_league", lobby_type=7, league_id=100),
+        fixture(provider="steam", lobby_type=7, league_id=100),
+        fixture(provider="steam", lobby_type=1, league_id=0),
+    ):
+        assert build_live_mart(data)["report"]["rejection_reasons"] == {"unsupported_cohort": 1}
+    ranked = fixture(provider="valve_ranked", league_id=0)
+    ranked["observations"][0]["payload"]["observation"]["league_id"] = 100
+    rehash(ranked)
+    assert build_live_mart(ranked)["report"]["rejection_reasons"] == {
+        "raw_normalization_mismatch": 1
+    }
+
+
+def test_cross_provider_dedup_and_match_weight():
+    data = fixture(provider="steam", league_id=0)
+    data["observations"] += fixture(source=65, provider="valve_ranked", league_id=0)["observations"]
+    data["observations"] += fixture(source=75, clock=75, provider="valve_ranked", league_id=0)[
+        "observations"
+    ]
+    result = build_live_mart(data)
+    assert result["report"]["rejection_reasons"] == {"duplicate_state": 1}
+    assert result["report"]["by_provider"] == {"steam": 1, "valve_ranked": 1}
+    assert result["report"]["by_cohort"]["ranked"] == {"observations": 2, "matches": 1}
+    assert [r["sample_weight"] for r in result["rows"]] == [0.5, 0.5]
 
 
 def test_reimport_cannot_admit_an_observation_after_original_result_acquisition():

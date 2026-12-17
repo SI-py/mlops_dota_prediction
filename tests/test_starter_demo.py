@@ -37,6 +37,9 @@ def test_starter_uses_the_observation_pipeline_once_and_stays_out_of_live():
     assert store.session(sid)["status"] == "COMPLETED"
     history = store.decisions(sid)["items"]
     assert len(history) == len(STARTER_SCORES)
+    assert history[0]["probability_radiant"] == 0.5
+    assert history[4]["probability_radiant"] == pytest.approx(0.2638014381)
+    assert history[-1]["probability_radiant"] == pytest.approx(0.8190423231)
     assert len({decision["probability_radiant"] for decision in history}) > 2
     assert len(store.sessions(source_mode="SYNTHETIC_DEMO")) == 1
     assert store.sessions(source_mode="LIVE_POLL") == []

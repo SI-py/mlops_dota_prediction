@@ -1,0 +1,28 @@
+{
+  "protocol_id": "score_clock_20261217_v1",
+  "train_before": "2026-12-16T00:00:00+00:00",
+  "test_until": "2026-12-17T16:45:00+00:00",
+  "excluded_start": "2026-12-10T00:00:00+00:00",
+  "excluded_end": "2026-12-13T00:00:00+00:00",
+  "test_type": "retrospective_time_split_old_model_aggregate_previously_inspected",
+  "recipe_id": "match_balanced_symmetric_clock_l2_v2",
+  "l2_score": 2,
+  "l2_clock_interaction": 4,
+  "weighting": "equal_matches_then_equal_unique_states",
+  "primary": "logloss",
+  "comparators": [
+    "champion",
+    "coin",
+    "train_prior",
+    "leader"
+  ],
+  "leader": "laplace_smoothed_match_weighted_training_leader_win_rate_tie_0.5",
+  "accuracy": "p>=0.5 predicts Radiant for all models",
+  "min_train_matches": 16,
+  "min_test_matches": 12,
+  "min_test_per_class": 3,
+  "gate": "lower_logloss_than_all_and_lower_brier_than_champion_and_coin_and_accuracy_at_least_champion",
+  "bootstrap_match_resamples": 2000,
+  "seed": 20261217,
+  "release": "experimental_only"
+}

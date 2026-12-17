@@ -1480,6 +1480,7 @@ class Storage:
         with self.connect() as c:
             active = c.execute(
                 "SELECT d.release_id,d.revision,d.activated_at,m.bundle->>'model_kind' AS model_kind,"
+                "m.bundle->'training_recipe'->>'recipe_id' AS recipe_id,"
                 "m.bundle->'serving_gate' AS serving_gate,m.bundle->'aggregate' AS support,"
                 "m.bundle->'experimental_release' AS experimental_release "
                 "FROM model_default d JOIN models m USING(release_id) WHERE d.id=1"

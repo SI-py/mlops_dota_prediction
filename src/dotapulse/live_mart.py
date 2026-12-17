@@ -7,17 +7,25 @@ import json
 from collections import Counter, defaultdict
 
 from .contracts import (
-    ADAPTER_VERSION,
+    LIVE_ADAPTERS,
     archived_source_metadata,
     canonical_hash,
+    live_eligibility,
     normalize_live,
     parse_time,
 )
 from .features import validate_meta_snapshot
 
 CONTRACT = {
-    "contract_id": "live_state_accumulation_v1",
-    "adapter_version": ADAPTER_VERSION,
+    "contract_id": "live_state_accumulation_v2",
+    "adapter_versions": {
+        provider: LIVE_ADAPTERS[provider]
+        for provider in ("opendota", "steam", "valve_ranked", "valve_league")
+    },
+    "cohorts": {
+        "ranked": {"game_mode": 22, "lobby_type": 7},
+        "league": {"game_mode": 22, "lobby_type": 1},
+    },
     "usage": "accumulation_only",
     "features": [
         "radiant_heroes",
@@ -79,9 +87,10 @@ def _candidate(row, as_of, outcome, evidence, first_outcome, snapshots, window):
         metadata = archived_source_metadata(obs)
     except (ValueError, TypeError) as error:
         raise ValueError("unsupported_source_adapter") from error
+    provider = metadata["source_provider"]
     _require(
-        metadata["source_provider"] == receipt.get("source_provider", "opendota") == "opendota"
-        and metadata["source_adapter"] == CONTRACT["adapter_version"],
+        provider == receipt.get("source_provider", "opendota")
+        and metadata["source_adapter"] == CONTRACT["adapter_versions"].get(provider),
         "unsupported_source_adapter",
     )
     _require(
@@ -121,17 +130,23 @@ def _candidate(row, as_of, outcome, evidence, first_outcome, snapshots, window):
     matched = False
     for raw in raw_rows:
         try:
-            normalized = normalize_live(raw, received)
+            # Only pre-provenance OpenDota receipts used the implicit adapter.
+            normalized = normalize_live(raw, received, source_provider=obs.get("source_provider"))
         except (ValueError, TypeError, KeyError):
             continue
         if normalized["source_observation_id"] != obs["source_observation_id"]:
             continue
-        # Storage augments quality with the pinned calendar checksum.
-        expected = {**normalized, "quality": {**normalized["quality"]}}
-        actual_quality = dict(obs["quality"])
-        actual_quality.pop("calendar_hash", None)
-        matched = all(obs.get(k) == v for k, v in expected.items() if k != "quality")
-        matched = matched and actual_quality == expected["quality"]
+        # Storage recomputes eligibility on the active domain (including league
+        # transfer), then adds binding fields and the pinned calendar checksum.
+        data = normalized["data"]
+        supported = any(
+            all(data[k] == v for k, v in spec.items()) for spec in CONTRACT["cohorts"].values()
+        )
+        normalized["eligibility_reason"] = live_eligibility(normalized, cohort_supported=supported)
+        actual = {k: v for k, v in obs.items() if k not in ("patch_id", "binding_created_at", "source_mode")}
+        actual["quality"] = dict(obs["quality"])
+        actual["quality"].pop("calendar_hash", None)
+        matched = canonical_hash(actual) == canonical_hash(normalized)
         if matched:
             break
     _require(matched, "raw_normalization_mismatch")
@@ -139,13 +154,13 @@ def _candidate(row, as_of, outcome, evidence, first_outcome, snapshots, window):
     age = (received - parse_time(obs["source_updated_at"])).total_seconds()
     _require(0 <= age <= 180, "stale_or_future_source")
     data = obs["data"]
-    _require(
-        type(data["game_mode"]) is int
-        and data["game_mode"] == 22
-        and type(data["lobby_type"]) is int
-        and data["lobby_type"] == 7,
-        "unsupported_cohort",
-    )
+    league_id = obs.get("league_id")
+    if data["lobby_type"] == 7:
+        _require(provider != "valve_league" and league_id in (None, 0), "unsupported_cohort")
+        cohort = "ranked"
+    else:
+        _require(type(league_id) is int and league_id > 0, "unsupported_cohort")
+        cohort = "league"
     roster = _roster(data["players"])
     r, d, clock = data["radiant_score"], data["dire_score"], obs["game_time_s"]
     _require(type(r) is int and type(d) is int and min(r, d) >= 0, "invalid_scores")
@@ -156,7 +171,8 @@ def _candidate(row, as_of, outcome, evidence, first_outcome, snapshots, window):
         "evidence_winner_mismatch",
     )
     _require(
-        evidence["game_mode"] == 22 and evidence["lobby_type"] == 7, "evidence_cohort_mismatch"
+        all(type(evidence[k]) is int and evidence[k] == v for k, v in CONTRACT["cohorts"][cohort].items()),
+        "evidence_cohort_mismatch",
     )
     _require(_roster(evidence["roster"]) == roster, "evidence_roster_mismatch")
     duration = evidence["duration"]
@@ -241,8 +257,8 @@ def _candidate(row, as_of, outcome, evidence, first_outcome, snapshots, window):
             obs["quality"].get("calendar_hash") == meta["calendar_hash"], "meta_calendar_mismatch"
         )
     reserved = "unknown"
-    if window and evidence.get("start_time") is not None:
-        start = parse_time(evidence["start_time"])
+    start = parse_time(evidence["start_time"]) if evidence.get("start_time") is not None else None
+    if window and start is not None:
         reserved = (
             "reserved"
             if parse_time(window["start"]) <= start < parse_time(window["end"])
@@ -262,6 +278,7 @@ def _candidate(row, as_of, outcome, evidence, first_outcome, snapshots, window):
     return {
         "row_id": canonical_hash([CONTRACT["contract_id"], mid, obs["source_observation_id"]]),
         "source_match_id": mid,
+        "cohort": cohort,
         "source_observation_id": obs["source_observation_id"],
         "features": features,
         "label": {"radiant_win": outcome["radiant_win"]},
@@ -269,6 +286,10 @@ def _candidate(row, as_of, outcome, evidence, first_outcome, snapshots, window):
         "reserved_stage3_window": reserved,
         "provenance": {
             **metadata,
+            "game_mode": data["game_mode"],
+            "lobby_type": data["lobby_type"],
+            "match_start_time": start.isoformat() if start is not None else None,
+            "duration_s": duration,
             "input_event_id": event["input_event_id"],
             "payload_hash": row["payload_hash"],
             "model_release_id": event["model_release_id"],
@@ -432,6 +453,14 @@ def build_live_mart(inputs: dict) -> dict:
         "input_observations": len(observations),
         "accepted_observations": len(rows),
         "independent_matches": len(per_match),
+        "by_cohort": {
+            cohort: {
+                "observations": sum(r["cohort"] == cohort for r in rows),
+                "matches": len({r["source_match_id"] for r in rows if r["cohort"] == cohort}),
+            }
+            for cohort in CONTRACT["cohorts"]
+        },
+        "by_provider": dict(Counter(r["provenance"]["source_provider"] for r in rows)),
         "rejected_observations": sum(rejected.values()),
         "rejection_reasons": dict(sorted(rejected.items())),
         "phase_coverage": {

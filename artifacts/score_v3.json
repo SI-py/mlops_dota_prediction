@@ -1,0 +1,145 @@
+{
+  "schema_version": 4,
+  "model_kind": "live_score_logistic_v1",
+  "meta_snapshot_id": null,
+  "calendar_hash": "43fbbd6871d6a0fe21b1b0b65a79d0ee2b43a3392034c6e5165ed4955db9ece5",
+  "domain": {
+    "patch_id": "61",
+    "game_mode": 22,
+    "lobby_type": 7,
+    "max_team_score": 200
+  },
+  "supported_clock_s": [
+    0,
+    2400
+  ],
+  "feature_order": [
+    "score_diff_over_sqrt_total_plus_one",
+    "normalized_score_x_centered_clock"
+  ],
+  "coefficients": [
+    1.0872497839637718,
+    0.0067890611780900756
+  ],
+  "aggregate": {
+    "matches": 36,
+    "radiant_wins": 18
+  },
+  "minimum_serving_support": 16,
+  "training_recipe": {
+    "recipe_id": "match_balanced_symmetric_clock_l2_v2",
+    "feature_order": [
+      "score_diff_over_sqrt_total_plus_one",
+      "normalized_score_x_centered_clock"
+    ],
+    "l2_score": 2.0,
+    "l2_clock_interaction": 4.0,
+    "match_total_weight": 1,
+    "intercept": false,
+    "hyperparameter_search": false
+  },
+  "training_provenance_hash": "dbbe1441c5e1a9b7fe119db2a050be22dbebfa4e8f0c4cbb75d80bd58ea2bb45",
+  "training_match_id_hashes": [
+    "101467f066e87cf24d6b48bd065dda8aab281924404cd7148a806459ac3cbf59",
+    "1c26c9ad083edd241968572c2a52d09d6e77dd6443349ee4aba6d5584c813b42",
+    "1cd7678cc352db9f9257bef9d8b21a6125a791b2bf37db5e56ecf6646a6b435e",
+    "269653a55554dbea7d461fba53032e53f3c061b9c23124b5c56a2f41a7d69702",
+    "2b86e71d73f98856ee614b0dea96e823320c083a5dee093cc7e85f1ee4fcedfd",
+    "2ef2496005cf453a909323798bcbf6987e12b11adbcede64d100e514b4a4a08d",
+    "3a2b52263f8ed6f3b31ef456b3a50ff73beb930a19c376bae16d9fc94ce5b19a",
+    "3ef176641be955b6e8b752082126d52d785da03cc44383e5fc472d4022626eb0",
+    "42c7d0e1041821ccabbaf3ca3022555b73b5a052ebd0b5295529564cadf4505a",
+    "454308e82527bafb7d3e0d514e8a1d5c6572f69e4ee92d5cd9ea728bee12d452",
+    "4bf191edb2b2347b5949d1b40ffbe4166d940c4d29a5f2a8b680c6c63d65bad6",
+    "515f8373e4f642dedb5d01c492e3a5014ca85ee79b562e94bedb1ec6ec2848a0",
+    "5f7f0abd8fe56a86e97652e8565ca6975bf5ad4158c3f1e25c6d41fe4bb57848",
+    "63d4311524ef30f9ce5d57208b58106631ee3fd2aaaafea3e1b02256650c5b74",
+    "6bcd836065e17c98d75074cadd1e0208d62c3c49c45c6af6571b087966235187",
+    "6eddc70e0f464ebbcd9f2e3212391015ceb097ab5f6385240289d85251abfa80",
+    "72840a68f60005672dfbed1ff522b558016aa000b29501211d0fa466fb50980c",
+    "736b6bd6cdde32bbb767c19e5134e60411eb07cda9c9800e86cf8780a66d1654",
+    "750e5d0f313aac7b0ccba1a87fbecbc30b116af557a014298873db8564268808",
+    "7bf74cde500f1b6cec652f3fbb071df081519fb3ba7b52c8bb4dd75dd931e413",
+    "7f749feaa2856b47d218a33bb6dabb8441da85e40ba79db4725a1810905739e9",
+    "825cead5a058615b58f3aa3bc78f4812a3d3492ca34769b72dcba7d4b466a064",
+    "84afdf502673d40631c064cf4354173c7a33d56fafcf6e322b3828ebf063645c",
+    "942c121bffcc8a1fbd8072e7826dc6aeb7c8770d706d1500989638f39555cfaf",
+    "9b0c65a482904ad5aabca768b9b5999f6abb848e34becc5f579c1d145b376fb1",
+    "a718ddb238182fa489695906a7536c170477d86be514c76160dac61555ded087",
+    "a93cd99d44bc4cfa003bfbbc86eb91285674cdeba3d96413a4dde43d327ebe68",
+    "c0f88391bca8a073a52fed790a56509c71493a2e0a9c8848d07bc0afac2b79a9",
+    "c6a7bd1a1264918ba921ccd7d8f875b44031b7c9418d9c30034dd12162399836",
+    "c77639959f6b094bfc5ef1d49ea54c712e7bb70bbef2dd09362683cf057c00c7",
+    "cdabef490aebd9a66750aab9d0d440d1d85afa286f8ff9dc0d67233fae3b463a",
+    "cfff657921f2449f516243e59377692307a0c35cddba3dccb0a7b750c5fb746c",
+    "dfc272063362a0c6764c517ef12e40a98aed1c7cc86336f80358d6206bcecb42",
+    "e14aa9ad0b22fedb92a57c6d74943ac5bb398b06cc0688a149cde4bfe52f2d42",
+    "e3eb2fcbc7f6f9d01bb0d7d5580a5970c67c3e7ed377002a5d759f031ab41c5e",
+    "ffcc0319fba99663f1f4034137f8c6bdc0e7905ad3a3a3288ec086e884c984dc"
+  ],
+  "known_outcome_match_id_hashes": [
+    "101467f066e87cf24d6b48bd065dda8aab281924404cd7148a806459ac3cbf59",
+    "1c26c9ad083edd241968572c2a52d09d6e77dd6443349ee4aba6d5584c813b42",
+    "1cd7678cc352db9f9257bef9d8b21a6125a791b2bf37db5e56ecf6646a6b435e",
+    "269653a55554dbea7d461fba53032e53f3c061b9c23124b5c56a2f41a7d69702",
+    "2b86e71d73f98856ee614b0dea96e823320c083a5dee093cc7e85f1ee4fcedfd",
+    "2ef2496005cf453a909323798bcbf6987e12b11adbcede64d100e514b4a4a08d",
+    "3a2b52263f8ed6f3b31ef456b3a50ff73beb930a19c376bae16d9fc94ce5b19a",
+    "3ef176641be955b6e8b752082126d52d785da03cc44383e5fc472d4022626eb0",
+    "42c7d0e1041821ccabbaf3ca3022555b73b5a052ebd0b5295529564cadf4505a",
+    "454308e82527bafb7d3e0d514e8a1d5c6572f69e4ee92d5cd9ea728bee12d452",
+    "4bf191edb2b2347b5949d1b40ffbe4166d940c4d29a5f2a8b680c6c63d65bad6",
+    "515f8373e4f642dedb5d01c492e3a5014ca85ee79b562e94bedb1ec6ec2848a0",
+    "5f7f0abd8fe56a86e97652e8565ca6975bf5ad4158c3f1e25c6d41fe4bb57848",
+    "63d4311524ef30f9ce5d57208b58106631ee3fd2aaaafea3e1b02256650c5b74",
+    "6bcd836065e17c98d75074cadd1e0208d62c3c49c45c6af6571b087966235187",
+    "6eddc70e0f464ebbcd9f2e3212391015ceb097ab5f6385240289d85251abfa80",
+    "72840a68f60005672dfbed1ff522b558016aa000b29501211d0fa466fb50980c",
+    "736b6bd6cdde32bbb767c19e5134e60411eb07cda9c9800e86cf8780a66d1654",
+    "750e5d0f313aac7b0ccba1a87fbecbc30b116af557a014298873db8564268808",
+    "7bf74cde500f1b6cec652f3fbb071df081519fb3ba7b52c8bb4dd75dd931e413",
+    "7f749feaa2856b47d218a33bb6dabb8441da85e40ba79db4725a1810905739e9",
+    "825cead5a058615b58f3aa3bc78f4812a3d3492ca34769b72dcba7d4b466a064",
+    "84afdf502673d40631c064cf4354173c7a33d56fafcf6e322b3828ebf063645c",
+    "942c121bffcc8a1fbd8072e7826dc6aeb7c8770d706d1500989638f39555cfaf",
+    "9b0c65a482904ad5aabca768b9b5999f6abb848e34becc5f579c1d145b376fb1",
+    "a718ddb238182fa489695906a7536c170477d86be514c76160dac61555ded087",
+    "a93cd99d44bc4cfa003bfbbc86eb91285674cdeba3d96413a4dde43d327ebe68",
+    "c0f88391bca8a073a52fed790a56509c71493a2e0a9c8848d07bc0afac2b79a9",
+    "c6a7bd1a1264918ba921ccd7d8f875b44031b7c9418d9c30034dd12162399836",
+    "c77639959f6b094bfc5ef1d49ea54c712e7bb70bbef2dd09362683cf057c00c7",
+    "cdabef490aebd9a66750aab9d0d440d1d85afa286f8ff9dc0d67233fae3b463a",
+    "cfff657921f2449f516243e59377692307a0c35cddba3dccb0a7b750c5fb746c",
+    "dfc272063362a0c6764c517ef12e40a98aed1c7cc86336f80358d6206bcecb42",
+    "e14aa9ad0b22fedb92a57c6d74943ac5bb398b06cc0688a149cde4bfe52f2d42",
+    "e3eb2fcbc7f6f9d01bb0d7d5580a5970c67c3e7ed377002a5d759f031ab41c5e",
+    "ffcc0319fba99663f1f4034137f8c6bdc0e7905ad3a3a3288ec086e884c984dc"
+  ],
+  "serving_gate": {
+    "status": "EXPERIMENTAL",
+    "reason": "experimental_symmetric_clock_no_prospective_validation",
+    "promotion_eligible": false,
+    "quality_claim_permitted": false
+  },
+  "forecast_scope": "live_state",
+  "experimental_release": {
+    "patch_id": "61",
+    "forecast_scope": "live_state"
+  },
+  "supported_serving_domain": {
+    "game_mode": 22,
+    "lobby_types": [
+      1,
+      7
+    ],
+    "patch_id": "61",
+    "max_team_score": 200
+  },
+  "domain_transfer": {
+    "policy_id": "all_draft_practice_transfer_v1",
+    "source_release_id": "live-state-8418b88115be7e0d204440c42b1199d7f7fef2bfbc6ecb77eb9a6209c9686913",
+    "source_bundle_checksum": "8bba156c8838da07974cff8bfdefc0c6cae204b0099192d8b447851a49244c75"
+  },
+  "release_id": "live-state-ec8725e830a53deccaaa43e826bef1c3cbb7bc6bfabeff5138ef7c9833bb6ce9",
+  "checksum": "e85c55568fda85ef7afb2f926957f4308933e0d07353220ef161ea617c29df15"
+}

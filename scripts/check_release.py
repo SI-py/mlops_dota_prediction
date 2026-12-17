@@ -35,6 +35,9 @@ ARTIFACTS = {
     "stage3_prospective_holdout.json",
     "stage3_research_protocol.json",
     "stage9_state_model.json",
+    "score_v3.json",
+    "score_protocol.json",
+    "score_evaluation.json",
 }
 TREES = {
     "src": {".py", ".sql"},

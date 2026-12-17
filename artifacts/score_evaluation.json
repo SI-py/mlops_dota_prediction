@@ -1,0 +1,95 @@
+{
+  "dataset_id": "dfb9aae5346a402582ca5dffcfc46f4fcf27e02e6cb0ab4824502974c335f9d8",
+  "ready_checksum": "acfae7fac5408bb40a8cb0a84c7eb6a3b6906cf7ffe493f3eb0e2495a7c59997",
+  "train_hash": "223d49828d8b9d408b13289132b5b73fb6197e05b917b9ad892e0735d77ad2ca",
+  "protocol_checksum": "d1f7e90f5c841381a7c2b429d704c84031f5dd25ed27affe1d61b9b952146886",
+  "schema_version": 1,
+  "release_id": "live-state-ec8725e830a53deccaaa43e826bef1c3cbb7bc6bfabeff5138ef7c9833bb6ce9",
+  "training_provenance_hash": "dbbe1441c5e1a9b7fe119db2a050be22dbebfa4e8f0c4cbb75d80bd58ea2bb45",
+  "champion_release_id": "live-state-d5607f90698aff205c6de524273ad62e8549c1a1f3b5d3e9ee9b7386195e2b6a",
+  "test_hash": "8dc5bc106f2d486c58a09350f8a9f9ae7f3bc3b73317788896a702aa49f4269e",
+  "test_type": "retrospective_time_split_old_model_aggregate_previously_inspected",
+  "train_before": "2026-12-16T00:00:00+00:00",
+  "test_until": "2026-12-17T16:45:00+00:00",
+  "train_matches": 36,
+  "train_rows": 274,
+  "train_radiant_wins": 18,
+  "test_matches": 18,
+  "test_rows": 174,
+  "test_radiant_wins": 7,
+  "train_providers": {
+    "opendota": 140,
+    "valve_ranked": 123,
+    "steam": 11
+  },
+  "test_providers": {
+    "steam": 34,
+    "opendota": 11,
+    "valve_ranked": 129
+  },
+  "excluded": {
+    "clock": 11,
+    "outside_live": 83,
+    "protected_or_unknown": 129,
+    "other_cohort": 251,
+    "late_label_or_observation": 23
+  },
+  "metrics": {
+    "candidate": {
+      "accuracy": 0.643600301530409,
+      "brier": 0.24097109574371978,
+      "logloss": 0.6982462451131454
+    },
+    "champion": {
+      "accuracy": 0.4652712043841077,
+      "brier": 0.29050258421765107,
+      "logloss": 0.7873241090717402
+    },
+    "coin": {
+      "accuracy": 0.3888888888888889,
+      "brier": 0.25,
+      "logloss": 0.6931471805599453
+    },
+    "train_prior": {
+      "accuracy": 0.3888888888888889,
+      "brier": 0.25,
+      "logloss": 0.6931471805599453
+    },
+    "leader": {
+      "accuracy": 0.643600301530409,
+      "brier": 0.2591039278844375,
+      "logloss": 0.7237890179520327
+    }
+  },
+  "paired_delta_logloss_95pct_bootstrap": {
+    "champion": [
+      -0.31448239782291115,
+      0.17160604820215103
+    ],
+    "coin": [
+      -0.2210971704627026,
+      0.27304017006366765
+    ],
+    "train_prior": [
+      -0.2210971704627026,
+      0.27304017006366765
+    ],
+    "leader": [
+      -0.17187430221849886,
+      0.12602886663380886
+    ]
+  },
+  "baselines": {
+    "train_prior": 0.5,
+    "leader_confidence": 0.7788945415696658
+  },
+  "quality_claim_permitted": false,
+  "serving_gate": {
+    "status": "EXPERIMENTAL",
+    "reason": "experimental_symmetric_clock_no_prospective_validation",
+    "promotion_eligible": false,
+    "quality_claim_permitted": false
+  },
+  "promotion_eligible": false,
+  "checksum": "608cc4106650f2de071ba9296057f0188c41f898d70b99c2b0d57c99cf3a2061"
+}
