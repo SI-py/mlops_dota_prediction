@@ -47,26 +47,43 @@ docker compose --profile steam up -d --build steam-collector
 ## Как данные доходят до зрителя
 
 ```mermaid
-flowchart LR
-    OD[OpenDota live] --> S[stream-worker]
-    DEMO[Синтетические снимки] --> W[(PostgreSQL / outbox)]
-    STEAM[Steam и DotaTV] --> SC[steam-collector, профиль steam]
-    S --> W
-    SC --> W
-    W --> RELAY[Публикация из outbox] --> K[Kafka] --> I[inference-worker]
-    I --> D[(PostgreSQL / решения)] --> API[FastAPI] --> UI[Веб-панель]
+flowchart TB
+    subgraph LIVE["Онлайн-прогноз"]
+        OD["OpenDota · Steam · DotaTV"] --> S["Сборщики live-данных"]
+        S --> W[("PostgreSQL<br/>Снимки и outbox")]
+        DEMO["Демо"] --> W
+        W --> RELAY["Публикация из outbox"] --> K[Kafka]
+        K --> I["inference-worker"]
+        I --> D[("PostgreSQL · прогнозы")]
+        D --> API[FastAPI] --> UI["Веб-панель"]
+    end
 
-    B[Завершённые матчи OpenDota] --> AF[Airflow / batch]
-    AF --> REV[(PostgreSQL / ревизии)] --> CH[(ClickHouse)] --> DBT[dbt build и тесты]
-    DBT --> DS[Публикация выборки и меты]
-    DS --> T[Обучение по запросу] --> MF[MLflow]
-    W --> LM[Airflow / live-снимки]
-    REV --> LM
-    LM --> SCORE[Сравнение моделей по счёту] --> MF
+    subgraph BATCH["История матчей"]
+        B["Завершённые матчи OpenDota"] --> AF["Airflow · batch"]
+        AF --> REV[("PostgreSQL · ревизии")]
+        REV --> CH[(ClickHouse)] --> DBT["dbt build и тесты"]
+        DBT --> DS["Выборка и мета"] --> T["Обучение по драфту"]
+    end
+
+    subgraph ML["Обучение и выпуск модели"]
+        LM["Airflow · live_mart"] --> SCORE["Обучение по счёту<br/>и сравнение с бейзлайнами"]
+        SCORE --> MF["MLflow · эксперименты<br/>и Model Registry"]
+        MF --> GATE["Проверка качества<br/>и решение об активации"]
+        GATE -->|Активация| ACTIVE[("PostgreSQL · model_default")]
+        ACTIVE --> PIN["Версия для новой сессии"]
+    end
+
+    W -->|Снимки матчей| LM
+    REV -->|Подтверждённые исходы| LM
+    T --> MF
+    PIN -->|Закреплённая модель| I
+    style ACTIVE fill:#dcfce7,stroke:#15803d,color:#14532d
+    style I fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
 ```
 
 - **Поток.** `stream-worker` публикует сохранённые наблюдения из outbox в Kafka. `inference-worker` читает событие, применяет закреплённую за сессией модель и сохраняет результат с номером снимка. Повторная доставка события обрабатывается идемпотентно. Веб-панель — HTML, CSS и JavaScript. Отдельный FastAPI-сервис отдаёт файлы панели и передаёт запросы браузера в API. [Воркеры](src/dotapulse/worker.py) · [Сервис панели](src/dotapulse/webapp.py)
 - **Пакетная обработка.** Airflow запускает `dotapulse_batch` раз в пять минут. После сохранения исходных ответов и ревизий в PostgreSQL данные копируются в ClickHouse. `dbt build` строит таблицу завершённых матчей и выполняет проверки качества. После проверок публикуются версионированная выборка и снимок меты — статистики героев по предыдущим играм. Отдельная почасовая задача `dotapulse_live_mart` связывает реальные live-снимки с подтверждёнными исходами. [DAG и порядок воспроизведения](airflow/README.md) · [Код витрины live-снимков](src/dotapulse/live_mart.py)
+- **Выпуск модели.** После регистрации кандидата в MLflow отдельная [команда активации](src/dotapulse/score_release.py) проверяет отчёт, обновляет `model_default` в PostgreSQL и синхронизирует алиас в реестре. Новые сессии получают выбранную версию, а начатые матчи сохраняют прежнюю до конца игры. Для v3 решение о запуске приняли вручную в экспериментальном режиме.
 
 ## Откуда берутся проценты
 
